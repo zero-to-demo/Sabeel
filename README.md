@@ -1,6 +1,6 @@
-# Sabeel: Chiragh
+# Sabeel
 
-**Chiragh** (چراغ, "lamp") is a prayer companion that turns the five daily prayers into light. Each prayer brightens the day's lamp, and each Islamic month becomes a glowing street, starting with Ramadan.
+**Sabeel** (سبیل, "the path") is a prayer companion that turns the five daily prayers into light. Each prayer brightens the day's lamp, and each Islamic month becomes a glowing street, starting with Ramadan.
 
 > Every prayer lights your lamp. Every month lights your street.
 
@@ -8,7 +8,7 @@ Built for the BuildGood Ramadan Global Buildathon 2026, Productivity track, as a
 
 ## Why
 
-Many Muslims begin Ramadan strongly, then lose momentum. Most trackers show a checklist or a streak that resets to zero, so one missed prayer feels like failure. In Chiragh nothing resets: a missed day stays dim, and a prayer made up later (qaza) still lights the lamp.
+Many Muslims begin Ramadan strongly, then lose momentum. Most trackers show a checklist or a streak that resets to zero, so one missed prayer feels like failure. In Sabeel nothing resets: a missed day stays dim, and a prayer made up later (qaza) still lights the lamp.
 
 It is for a practising Muslim with an Android phone who wants to pray all five prayers and needs a gentle reason to keep going.
 
