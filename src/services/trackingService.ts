@@ -11,12 +11,13 @@ import {
   PrayerName,
   PrayerTimesResult,
   PRAYERS,
+  StreetSummary,
 } from '../types/prayer';
 import { daysBetween } from './dateUtils';
-import { daysOfMonth, hijriForDayKey, monthName } from './islamicDateService';
+import { daysOfMonth, hijriForDayKey, monthId, monthName, RAMADAN } from './islamicDateService';
 import { brightnessForCount, countPrayers } from './lampService';
 import { isPrayerAvailable, statusForMark } from './prayerService';
-import { getDay, getDays, Scope, updateDay } from './storageService';
+import { getDay, getDays, listSavedDayKeys, Scope, updateDay } from './storageService';
 
 /** Used until the content team supplies each day's dhikr target. */
 export const DEFAULT_DHIKR_TARGET = 33;
@@ -139,6 +140,9 @@ export async function getMonthlyProgress(args: {
       dhikrTarget: args.dhikrTarget,
     }),
   );
+  const todayPos = keys.indexOf(today);
+  const isFinished = daysBetween(keys[keys.length - 1], today) > 0;
+  const fullDays = days.filter((d) => d.completedCount === PRAYERS.length).length;
   return {
     hijriYear,
     hijriMonth,
@@ -146,7 +150,51 @@ export async function getMonthlyProgress(args: {
     length: keys.length,
     days,
     litDays: days.filter((d) => d.completedCount > 0).length,
-    fullDays: days.filter((d) => d.completedCount === PRAYERS.length).length,
+    fullDays,
     totalPrayers: days.reduce((n, d) => n + d.completedCount, 0),
+    goldDays: days.filter((d) => d.dhikrComplete).length,
+    daysSoFar: todayPos >= 0 ? todayPos + 1 : isFinished ? keys.length : 0,
+    todayIndex: todayPos >= 0 ? todayPos + 1 : null,
+    isFinished,
+    isEid: hijriMonth === RAMADAN && fullDays === keys.length,
+    isNewMonth: todayPos === 0,
   };
+}
+
+/**
+ * "Your streets": the current month first, then every earlier month that has
+ * any saved progress, newest first.
+ */
+export async function getStreetHistory(args: {
+  today: DayKey;
+  adjustment?: number;
+  dhikrTarget?: number;
+  scope?: Scope;
+}): Promise<StreetSummary[]> {
+  const { today, adjustment = 0, scope } = args;
+  const current = hijriForDayKey(today, adjustment);
+  const ids = new Set<string>([monthId(current.year, current.month)]);
+  for (const key of await listSavedDayKeys(scope)) {
+    if (daysBetween(today, key) > 0) continue;
+    const h = hijriForDayKey(key, adjustment);
+    ids.add(monthId(h.year, h.month));
+  }
+  const months = [...ids].sort().reverse();
+  const out: StreetSummary[] = [];
+  for (const id of months) {
+    const [year, month] = id.split('-').map(Number);
+    const m = await getMonthlyProgress({ hijriYear: year, hijriMonth: month, today, adjustment, dhikrTarget: args.dhikrTarget, scope });
+    out.push({
+      hijriYear: year,
+      hijriMonth: month,
+      monthName: m.monthName,
+      length: m.length,
+      daysSoFar: m.daysSoFar,
+      radiantDays: m.fullDays,
+      goldDays: m.goldDays,
+      isCurrent: year === current.year && month === current.month,
+      brightness: m.days.slice(0, m.daysSoFar).map((d) => d.brightness),
+    });
+  }
+  return out;
 }

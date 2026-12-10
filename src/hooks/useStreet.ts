@@ -5,9 +5,10 @@
  *   month?.days.map(d => <Lamp brightness={d.brightness} gold={d.dhikrComplete} dim={d.isFuture} />)
  */
 import { useCallback, useEffect, useState } from 'react';
-import { MonthlyProgress } from '../types/prayer';
+import { DailyProgress, LampLook, MonthlyProgress, StreetSummary } from '../types/prayer';
+import { lampLook } from '../services/lampService';
 import { hijriForDayKey, nextMonth, previousMonth } from '../services/islamicDateService';
-import { getMonthlyProgress } from '../services/trackingService';
+import { getMonthlyProgress, getStreetHistory } from '../services/trackingService';
 import { useSabeel } from './SabeelProvider';
 
 export function useStreet(dhikrTarget?: number) {
@@ -44,6 +45,18 @@ export function useStreet(dhikrTarget?: number) {
     };
   }, [target.year, target.month, app.today, adjustment, dhikrTarget, app.scope, app.dataVersion]);
 
+  // "Your streets" list: current month and every past month with progress.
+  const [history, setHistory] = useState<StreetSummary[]>([]);
+  useEffect(() => {
+    let alive = true;
+    getStreetHistory({ today: app.today, adjustment, dhikrTarget, scope: app.scope }).then(
+      (h) => alive && setHistory(h),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [app.today, adjustment, dhikrTarget, app.scope, app.dataVersion]);
+
   const isCurrent = target.year === current.year && target.month === current.month;
 
   const goPrevious = useCallback(() => setShown(previousMonth(target.year, target.month)), [target.year, target.month]);
@@ -51,6 +64,18 @@ export function useStreet(dhikrTarget?: number) {
     if (!isCurrent) setShown(nextMonth(target.year, target.month));
   }, [isCurrent, target.year, target.month]);
   const goCurrent = useCallback(() => setShown(null), []);
+  /** Open a street from the "Your streets" list. */
+  const openMonth = useCallback(
+    (year: number, month: number) =>
+      setShown(year === current.year && month === current.month ? null : { year, month }),
+    [current.year, current.month],
+  );
+  /** How to draw one lamp on the street. */
+  const lookFor = useCallback(
+    (day: DailyProgress): LampLook =>
+      lampLook(day.brightness, { dhikrComplete: day.dhikrComplete, showFace: app.settings.showLampFaces }),
+    [app.settings.showLampFaces],
+  );
 
   return {
     month: month && month.hijriYear === target.year && month.hijriMonth === target.month ? month : null,
@@ -60,5 +85,8 @@ export function useStreet(dhikrTarget?: number) {
     goPrevious,
     goNext,
     goCurrent,
+    openMonth,
+    history,
+    lookFor,
   };
 }

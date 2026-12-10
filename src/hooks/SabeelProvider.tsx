@@ -7,7 +7,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { AppState } from 'react-native';
 import { DayKey, PrayerTimesResult, SavedLocation, UserSettings } from '../types/prayer';
 import { DemoMonth, startDemo } from '../services/demoService';
-import { cityLocation, DEFAULT_CITY } from '../services/locationService';
+import { cityLocation, DEFAULT_CITY, hasMoved, refreshDeviceLocation } from '../services/locationService';
 import { initNotifications, syncPrayerReminders } from '../services/notificationService';
 import { getCurrentDayKey, getPrayerTimes } from '../services/prayerService';
 import { clearAllData, clearDemoData, getSettings, Scope, updateSettings as saveSettings } from '../services/storageService';
@@ -55,6 +55,7 @@ export function SabeelProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       const s = await getSettings();
       if (!alive) return;
+      settingsRef.current = s;
       setSettings(s);
       try {
         await initNotifications();
@@ -62,6 +63,7 @@ export function SabeelProvider({ children }: { children: React.ReactNode }) {
       } catch (e) {
         console.warn('[sabeel] reminders not scheduled', e);
       }
+      followDevice();
     })();
     return () => {
       alive = false;
@@ -75,6 +77,7 @@ export function SabeelProvider({ children }: { children: React.ReactNode }) {
       setNow(new Date());
       // Top up the rolling week of reminders whenever the app is opened.
       if (settingsRef.current) syncPrayerReminders(settingsRef.current).catch(() => undefined);
+      followDevice();
     });
     return () => {
       clearInterval(id);
@@ -83,6 +86,17 @@ export function SabeelProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const markChanged = useCallback(() => setDataVersion((v) => v + 1), []);
+
+  /** "Use my location: updates when you travel". Never prompts; only re-reads if already allowed. */
+  const followDevice = useCallback(async () => {
+    const current = settingsRef.current?.location;
+    if (current?.mode !== 'auto') return;
+    const fresh = await refreshDeviceLocation();
+    if (!fresh || !hasMoved(current, fresh)) return;
+    const next = await saveSettings({ location: fresh });
+    setSettings(next);
+    syncPrayerReminders(next).catch(() => undefined);
+  }, []);
 
   const updateSettings = useCallback(async (patch: Partial<UserSettings>) => {
     const next = await saveSettings(patch);

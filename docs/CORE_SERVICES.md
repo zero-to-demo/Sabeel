@@ -23,27 +23,32 @@ The provider loads settings, works out the current app day, refreshes every 30 s
 ## 2. Today screen: `usePrayerTracking()`
 
 ```tsx
-const { slots, progress, toggle, hijriLabel, nextPrayer, isDemo } = usePrayerTracking();
+const { slots, progress, toggle, look, dayNumber, monthLength, nextPrayer, isDemo } = usePrayerTracking();
 
-<Lamp brightness={progress?.brightness ?? 0} gold={progress?.dhikrComplete} />
-<Text>{hijriLabel}</Text>                         // "28 Jumada al-Thani 1448"
+<Text>Day {dayNumber} of {monthLength}</Text>        // "Day 14 of 30"
+<Noor look={look} />                                // "Noor is {look.mood}", colours, gold star, face on/off
+<Text>{progress?.completedCount} of 5 prayers lit</Text>
 
 {slots.map(s => (
   <PrayerRow
     key={s.prayer}
     name={PRAYER_LABELS[s.prayer].en}             // or .ur
     time={s.start}                                // Date: format it however the design needs
-    disabled={!s.available}                       // opens when the prayer's time begins
-    checked={!!s.record}
-    qaza={s.record?.status === 'qaza'}
-    onPress={() => toggle(s.prayer)}
+    state={s.state}                               // 'locked' | 'open' | 'prayed' | 'missed' | 'qaza'
+    nowBadge={s.isNow}
+    onPress={() => s.state === 'missed' ? openQazaSheet(s.prayer) : toggle(s.prayer)}
   />
 ))}
 ```
 
 | Field | Meaning |
 |---|---|
-| `slots` | Always 5 rows, Fajr to Isha: `start`, `end`, `available`, `record` |
+| `slots` | Always 5 rows, Fajr to Isha: `start`, `end`, `state`, `isNow`, `available`, `record` |
+| `slots[i].state` | The five row designs from Figma: `locked` (before its time), `open` (its time is running), `prayed`, `missed` (time passed, still tappable), `qaza` |
+| `slots[i].isNow` | Show the "Now" badge. In demo every row has it |
+| `look` | How to draw Noor: `mood` (`sleeping`, `waking`, `calm`, `happy`, `glowing`, `radiant`), `glassColor`, `shineOpacity`, `glowOpacity`, `showBlush`, `showSparkles`, `goldStar`, `frameColor`, `showFace` |
+| `moodChangeIfMarked` | For the "Save Asr as qaza?" sheet: `{ from: 'happy', to: 'glowing' }` |
+| `dayNumber`, `monthLength`, `monthName` | "Day 14 of 30", "Day 9 of Ramadan" |
 | `progress.brightness` | `0, 20, 40, 60, 80, 100`. Each prayer adds 20, qaza too |
 | `progress.completedCount / onTimeCount / qazaCount` | For labels such as "4 of 5" |
 | `progress.dhikrComplete` | Dhikr target reached: show the gold light. Brightness is unchanged |
@@ -55,29 +60,48 @@ const { slots, progress, toggle, hijriLabel, nextPrayer, isDemo } = usePrayerTra
 
 **A day opened from the street:** `usePrayerTracking('2027-02-10')`. Past days are fully open, and ticks there are saved as qaza. Future days are closed.
 
-**Lamp opacity:** `brightnessToOpacity(progress.brightness)` gives 0–1 for SVG layers.
+**Qaza sheet:** when a `missed` row is tapped, show the sheet. "Save as qaza" calls `toggle(prayer)`, which saves it as qaza; "Not now" does nothing.
+
+**Undo toast:** after `toggle`, show the toast; its Undo button calls `toggle(prayer)` again.
+
+**Lamp constants** (from the handoff): `LAMP_ANIMATION_MS` (450), `STREET_LAMP_SCALE` (0.38), `FUTURE_LAMP_OPACITY` (0.32). `lampLook(brightness, { dhikrComplete, showFace })` works anywhere.
 
 ## 3. Street screen: `useStreet()`
 
 ```tsx
-const { month, goPrevious, goNext, canGoNext, isCurrentMonth } = useStreet();
+const { month, history, openMonth, lookFor, goPrevious, goNext, isCurrentMonth } = useStreet();
 
 <Text>{month?.monthName} {month?.hijriYear}</Text>   // "Ramadan 1448"
+<Stats days={`${month?.daysSoFar}/${month?.length}`} radiant={month?.fullDays} goldStars={month?.goldDays} />
+{month?.isEid && <EidBanner />}                       // "Eid Mubarak"
+{month?.isNewMonth && <FreshStreetTitle />}           // "A fresh street"
 {month?.days.map(d => (
   <StreetLamp
     key={d.dayKey}
-    brightness={d.brightness}
-    gold={d.dhikrComplete}
+    look={lookFor(d)}
     future={d.isFuture}
     today={d.isToday}
     onPress={() => !d.isFuture && openDay(d.dayKey)}
   />
 ))}
+
+// "Your streets" sheet, opened from the month pill
+{history.map(h => (
+  <StreetCard key={`${h.hijriYear}-${h.hijriMonth}`}
+    title={`${h.monthName} ${h.hijriYear}`} now={h.isCurrent}
+    line={`${h.daysSoFar} days · ${h.radiantDays} radiant`} lamps={h.brightness}
+    onPress={() => openMonth(h.hijriYear, h.hijriMonth)} />
+))}
 ```
 
 - `month.length` is 29 or 30, and `month.days` has exactly that many lamps.
 - Past months stay viewable with `goPrevious()`. `goNext()` stops at the current month.
-- `litDays`, `fullDays` and `totalPrayers` are there for a summary line.
+- Header stats: `daysSoFar` / `length` days, `fullDays` radiant, `goldDays` gold stars.
+- `isEid`: Ramadan with every lamp radiant. Show the Eid street.
+- `isNewMonth`: today is day 1. Show "A fresh street".
+- `isFinished`: the month is over. `todayIndex` is today's day number, or `null` for other months.
+- `history`: the current street first, then every past month with progress, newest first.
+- `litDays` and `totalPrayers` are also there.
 - A missed day stays at brightness 0. Nothing else resets.
 
 ## 4. Dhikr counter: `useDhikr(target)`
@@ -96,16 +120,28 @@ Every tap is saved. The `target` comes from the daily dhikr content (Person 4) a
 | `settings` | Current `UserSettings` (see `src/types/prayer.ts`) |
 | `detectLocation()` | Asks for location permission. Resolves `false` if refused, so show the city picker |
 | `chooseCity(id)` | `id` comes from `CITIES` |
+| `searchCities(text)` | The city search box. Matches name or country |
+| `stopUsingDeviceLocation()` | "Use my location" switched off. Keeps the nearest city |
 | `usingDefaultLocation` | True until either of the above is done. Times use Karachi until then |
 | `setReminder(prayer, on)` | Turns one prayer's reminder on or off and reschedules automatically |
-| `enableReminders()` | Asks for notification permission and schedules. Call it from Welcome |
+| `enableReminders()` | Asks for notification permission and schedules. Call it from onboarding's "Turn on reminders" |
+| `setRemindersEnabled(on)` | The master "Prayer reminders" switch. The per-prayer switches are kept when it's off |
+| `remindersOnCount` | "On for 4 of 5 prayers" |
 | `setHijriAdjustment(n)` | -2 … 2 days, for moon sighting |
+| `previewHijri(n)` | The "TODAY IN SABEEL 14 Ramadan" card for any adjustment, before saving |
+| `previewTimes(method, madhab)` | The five times at the top of Settings → Prayer times, for any method |
+| `setShowLampFaces(on)` | "Show Noor's face". Off = classic lanterns |
+| `summary` | Right-hand values on the Settings list: `location`, `method`, `asr`, `islamicDate` ("Auto"), `reminders` ("4 of 5"), `appearance`, `language` |
 | `update({ method, madhab, theme, language })` | Any other setting |
 | `completeOnboarding()` | Sets `settings.onboarded` so Welcome isn't shown again |
 | `enterDemo()` / `exitDemo()` / `isDemo` | Try Ramadan |
 | `resetAllData()` | Settings → Reset data |
 
-Reminders only work on Android (and iOS), and `notificationsSupported` is `false` on web. Hide the reminder toggles there, or show "Android only".
+Lists for the pickers: `CALCULATION_METHODS` (the design's 5, Karachi first, with "Fajr 18°, Isha 18°" details and the Pakistan tag) and `ASR_OPTIONS` (Hanafi, Standard).
+
+With "Use my location" on, the location refreshes by itself each time the app opens ("updates when you travel"). It never asks for permission again.
+
+Reminders only work on Android (and iOS), and `notificationsSupported` is `false` on web. Hide the reminder toggles there, or show "Android only". The reminder reads "Asr in 15 minutes / Noor is waiting to light up ✦", as in the design.
 
 ## 6. Try Ramadan (demo mode)
 
@@ -136,7 +172,7 @@ Everything the hooks do is also available as plain functions in `src/services/`:
 ## Tests
 
 ```bash
-npm test          # 32 tests: midnight/Fajr edges, qaza, month ends, 29/30-day months,
+npm test          # 50 tests: midnight/Fajr edges, qaza, month ends, 29/30-day months,
                   # moon-sighting adjustment, quick taps, restart, demo, reminders
 npm run typecheck
 ```
