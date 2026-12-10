@@ -28,14 +28,17 @@ export function useStreet(fixedDhikrTarget?: number) {
         return { year: h.year, month: h.month };
       })();
 
-  const [shown, setShown] = useState<{ year: number; month: number } | null>(null);
+  // A past month the user opened. It only counts while the current street and scope are the
+  // ones it was opened from, so a new month or entering/leaving the demo goes back to today's street.
+  const homeKey = `${app.scope}:${current.year}-${current.month}`;
+  const [picked, setPicked] = useState<{ home: string; year: number; month: number } | null>(null);
+  const shown = picked?.home === homeKey ? picked : null;
+  const setShown = useCallback(
+    (ym: { year: number; month: number } | null) => setPicked(ym && { home: homeKey, ...ym }),
+    [homeKey],
+  );
   const target = shown ?? current;
   const [month, setMonth] = useState<MonthlyProgress | null>(null);
-
-  // Back to the current street when the month changes or demo mode starts/ends.
-  useEffect(() => {
-    setShown(null);
-  }, [current.year, current.month, app.scope]);
 
   useEffect(() => {
     let alive = true;
@@ -66,16 +69,16 @@ export function useStreet(fixedDhikrTarget?: number) {
 
   const isCurrent = target.year === current.year && target.month === current.month;
 
-  const goPrevious = useCallback(() => setShown(previousMonth(target.year, target.month)), [target.year, target.month]);
+  const goPrevious = useCallback(() => setShown(previousMonth(target.year, target.month)), [setShown, target.year, target.month]);
   const goNext = useCallback(() => {
     if (!isCurrent) setShown(nextMonth(target.year, target.month));
-  }, [isCurrent, target.year, target.month]);
-  const goCurrent = useCallback(() => setShown(null), []);
+  }, [isCurrent, setShown, target.year, target.month]);
+  const goCurrent = useCallback(() => setShown(null), [setShown]);
   /** Open a street from the "Your streets" list. */
   const openMonth = useCallback(
     (year: number, month: number) =>
       setShown(year === current.year && month === current.month ? null : { year, month }),
-    [current.year, current.month],
+    [setShown, current.year, current.month],
   );
   /** How to draw one lamp on the street. */
   const lookFor = useCallback(

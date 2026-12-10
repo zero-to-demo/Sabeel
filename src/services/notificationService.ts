@@ -36,6 +36,8 @@ export async function initNotifications(): Promise<void> {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
       name: 'Prayer reminders',
+      // AndroidImportance is re-exported with `export *`, which eslint-plugin-import can't follow.
+      // eslint-disable-next-line import/namespace
       importance: Notifications.AndroidImportance.HIGH,
     });
   }

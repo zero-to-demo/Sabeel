@@ -48,7 +48,20 @@ export function SabeelProvider({ children }: { children: React.ReactNode }) {
   const [demo, setDemo] = useState<DemoMonth | null>(null);
   const [dataVersion, setDataVersion] = useState(0);
   const settingsRef = useRef<UserSettings | null>(null);
-  settingsRef.current = settings;
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
+
+  /** "Use my location: updates when you travel". Never prompts; only re-reads if already allowed. */
+  const followDevice = useCallback(async () => {
+    const current = settingsRef.current?.location;
+    if (current?.mode !== 'auto') return;
+    const fresh = await refreshDeviceLocation();
+    if (!fresh || !hasMoved(current, fresh)) return;
+    const next = await saveSettings({ location: fresh });
+    setSettings(next);
+    syncPrayerReminders(next).catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -68,7 +81,7 @@ export function SabeelProvider({ children }: { children: React.ReactNode }) {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [followDevice]);
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), TICK_MS);
@@ -83,20 +96,10 @@ export function SabeelProvider({ children }: { children: React.ReactNode }) {
       clearInterval(id);
       sub.remove();
     };
-  }, []);
+  }, [followDevice]);
 
   const markChanged = useCallback(() => setDataVersion((v) => v + 1), []);
 
-  /** "Use my location: updates when you travel". Never prompts; only re-reads if already allowed. */
-  const followDevice = useCallback(async () => {
-    const current = settingsRef.current?.location;
-    if (current?.mode !== 'auto') return;
-    const fresh = await refreshDeviceLocation();
-    if (!fresh || !hasMoved(current, fresh)) return;
-    const next = await saveSettings({ location: fresh });
-    setSettings(next);
-    syncPrayerReminders(next).catch(() => undefined);
-  }, []);
 
   const updateSettings = useCallback(async (patch: Partial<UserSettings>) => {
     const next = await saveSettings(patch);
