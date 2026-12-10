@@ -19,6 +19,9 @@ import { brightnessForCount, countPrayers } from './lampService';
 import { isPrayerAvailable, statusForMark } from './prayerService';
 import { getDay, getDays, listSavedDayKeys, Scope, updateDay } from './storageService';
 
+/** One target for every day, or a lookup per day (each day's dhikr has its own count). */
+export type DhikrTarget = number | ((dayKey: DayKey) => number);
+
 /** Used until the content team supplies each day's dhikr target. */
 export const DEFAULT_DHIKR_TARGET = 33;
 
@@ -86,10 +89,11 @@ export function incrementDhikr(dayKey: DayKey, by = 1, scope: Scope = 'real') {
 /** Saved record + the values screens show. Pure: no storage. */
 export function toDailyProgress(
   record: DayRecord,
-  opts: { today: DayKey; hijri: HijriDate; dhikrTarget?: number },
+  opts: { today: DayKey; hijri: HijriDate; dhikrTarget?: DhikrTarget },
 ): DailyProgress {
   const { completed, onTime, qaza } = countPrayers(record.prayers);
-  const target = opts.dhikrTarget ?? DEFAULT_DHIKR_TARGET;
+  const target =
+    typeof opts.dhikrTarget === 'function' ? opts.dhikrTarget(record.dayKey) : (opts.dhikrTarget ?? DEFAULT_DHIKR_TARGET);
   const offset = daysBetween(opts.today, record.dayKey);
   return {
     dayKey: record.dayKey,
@@ -110,7 +114,7 @@ export async function getDailyProgress(args: {
   dayKey: DayKey;
   today: DayKey;
   adjustment?: number;
-  dhikrTarget?: number;
+  dhikrTarget?: DhikrTarget;
   scope?: Scope;
 }): Promise<DailyProgress> {
   const record = await getDay(args.dayKey, args.scope);
@@ -127,7 +131,7 @@ export async function getMonthlyProgress(args: {
   hijriMonth: number;
   today: DayKey;
   adjustment?: number;
-  dhikrTarget?: number;
+  dhikrTarget?: DhikrTarget;
   scope?: Scope;
 }): Promise<MonthlyProgress> {
   const { hijriYear, hijriMonth, today, adjustment = 0, scope } = args;
@@ -168,7 +172,7 @@ export async function getMonthlyProgress(args: {
 export async function getStreetHistory(args: {
   today: DayKey;
   adjustment?: number;
-  dhikrTarget?: number;
+  dhikrTarget?: DhikrTarget;
   scope?: Scope;
 }): Promise<StreetSummary[]> {
   const { today, adjustment = 0, scope } = args;
