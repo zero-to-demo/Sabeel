@@ -5,14 +5,21 @@
  *   month?.days.map(d => <Lamp brightness={d.brightness} gold={d.dhikrComplete} dim={d.isFuture} />)
  */
 import { useCallback, useEffect, useState } from 'react';
-import { DailyProgress, LampLook, MonthlyProgress, StreetSummary } from '../types/prayer';
+import { DailyProgress, DayKey, LampLook, MonthlyProgress, StreetSummary } from '../types/prayer';
 import { lampLook } from '../services/lampService';
 import { hijriForDayKey, nextMonth, previousMonth } from '../services/islamicDateService';
+import { getDhikrOfTheDay } from '../services/dhikrService';
 import { getMonthlyProgress, getStreetHistory } from '../services/trackingService';
 import { useSabeel } from './SabeelProvider';
 
-export function useStreet(dhikrTarget?: number) {
+export function useStreet(fixedDhikrTarget?: number) {
   const app = useSabeel();
+  // Each day's lamp turns gold at that day's own dhikr target, as on the Today screen.
+  const contentAdjustment = app.settings.hijriAdjustment;
+  const dhikrTarget = useCallback(
+    (dayKey: DayKey) => fixedDhikrTarget ?? getDhikrOfTheDay(dayKey, contentAdjustment).target,
+    [fixedDhikrTarget, contentAdjustment],
+  );
   const adjustment = app.demo ? 0 : app.settings.hijriAdjustment;
   const current = app.demo
     ? { year: app.demo.hijriYear, month: app.demo.hijriMonth }

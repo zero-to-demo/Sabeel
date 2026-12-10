@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="360" height="200" viewBox="0 0 360 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="skyline">
+<path id="Vector" d="M0 200V70H26V56C26 47 35 41 44 37C53 41 62 47 62 56V70H90V60H102V40L106 28L110 40V60H124V66H144V50C144 33 163 21 180 14C197 21 216 33 216 50V66H236V60H250V40L254 28L258 40V60H270V70H298V56C298 47 307 41 316 37C325 41 334 47 334 56V70H360V200H0Z" fill="#100E33"/>
+<path id="Vector_2" d="M172 66V55C172 51 176 48 180 46C184 48 188 51 188 55V66H172Z" fill="#FFD15C" fill-opacity="0.7"/>
+<path id="Vector_3" d="M38 70V63C38 60 41 58 44 57C47 58 50 60 50 63V70H38Z" fill="#FFD15C" fill-opacity="0.45"/>
+<path id="Vector_4" d="M310 70V63C310 60 313 58 316 57C319 58 322 60 322 63V70H310Z" fill="#FFD15C" fill-opacity="0.45"/>
+</g>
+</svg>
