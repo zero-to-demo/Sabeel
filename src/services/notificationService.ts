@@ -60,7 +60,7 @@ export interface PlannedReminder {
 
 /** Which reminders should exist from `now` on. Pure, so it can be tested. */
 export function planReminders(settings: UserSettings, now: Date, daysAhead = DAYS_AHEAD): PlannedReminder[] {
-  if (!settings.location) return [];
+  if (!settings.location || !settings.remindersEnabled) return [];
   const calc = { method: settings.method, madhab: settings.madhab };
   const today = getCurrentDayKey(now, settings.location, calc);
   const before = settings.reminderMinutesBefore * 60_000;
@@ -108,7 +108,7 @@ export async function syncPrayerReminders(settings: UserSettings, now = new Date
       identifier: r.id,
       content: {
         title: `${name} in ${minutes} minutes`,
-        body: 'Light your lamp.',
+        body: 'Noor is waiting to light up ✦',
         data: { prayer: r.prayer, at: r.prayerAt.toISOString() },
       },
       trigger: {

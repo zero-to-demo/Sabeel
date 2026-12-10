@@ -9,6 +9,7 @@ import {
   DayKey,
   PrayerName,
   PrayerRecord,
+  PrayerRowState,
   PrayerSlot,
   PrayerStatus,
   PrayerTimesResult,
@@ -95,22 +96,35 @@ export function statusForMark(prayer: PrayerName, t: PrayerTimesResult, markedAt
   return markedAt.getTime() < prayerWindow(prayer, t).end.getTime() ? 'on_time' : 'qaza';
 }
 
-/** Rows for the Today screen. `demo` opens every prayer. */
+/**
+ * Rows for the Today screen or a day opened from the street.
+ * dayOffset: 0 = today, -1 = yesterday, 1 = tomorrow. demo opens every prayer.
+ */
 export function getPrayerSlots(
   t: PrayerTimesResult,
   now: Date,
   records: Partial<Record<PrayerName, PrayerRecord>>,
-  demo = false,
+  opts: { demo?: boolean; dayOffset?: number } = {},
 ): PrayerSlot[] {
+  const { demo = false, dayOffset = 0 } = opts;
+  const ms = now.getTime();
   return PRAYERS.map((prayer) => {
     const { start, end } = prayerWindow(prayer, t);
-    return {
-      prayer,
-      start,
-      end,
-      available: demo || now.getTime() >= start.getTime(),
-      record: records[prayer],
-    };
+    const record = records[prayer];
+    let state: PrayerRowState;
+    let isNow = false;
+    if (dayOffset > 0) state = 'locked';
+    else if (record) state = record.status === 'qaza' ? 'qaza' : 'prayed';
+    else if (demo) {
+      state = 'open';
+      isNow = true;
+    } else if (dayOffset < 0) state = 'missed';
+    else if (ms < start.getTime()) state = 'locked';
+    else if (ms < end.getTime()) {
+      state = 'open';
+      isNow = true;
+    } else state = 'missed';
+    return { prayer, start, end, available: state !== 'locked', state, isNow, record };
   });
 }
 
@@ -133,3 +147,26 @@ export const PRAYER_LABELS: Record<PrayerName, { en: string; ur: string; ar: str
   maghrib: { en: 'Maghrib', ur: 'مغرب', ar: 'المغرب' },
   isha: { en: 'Isha', ur: 'عشاء', ar: 'العشاء' },
 };
+
+/** Methods shown in Settings → Prayer times, in the design's order. */
+export const CALCULATION_METHODS: {
+  id: CalculationMethodName;
+  label: string;
+  detail: string;
+  region?: string;
+}[] = [
+  { id: 'Karachi', label: 'University of Islamic Sciences, Karachi', detail: 'Fajr 18°, Isha 18°', region: 'Pakistan' },
+  { id: 'MuslimWorldLeague', label: 'Muslim World League', detail: 'Fajr 18°, Isha 17°' },
+  { id: 'UmmAlQura', label: 'Umm al-Qura, Makkah', detail: 'Isha 90 min after Maghrib' },
+  { id: 'NorthAmerica', label: 'ISNA, North America', detail: 'Fajr 15°, Isha 15°' },
+  { id: 'Egyptian', label: 'Egyptian General Authority', detail: 'Fajr 19.5°, Isha 17.5°' },
+];
+
+export const ASR_OPTIONS: { id: AsrMadhab; label: string; detail: string }[] = [
+  { id: 'hanafi', label: 'Hanafi', detail: "Later Asr. Shadow is twice the object's length" },
+  { id: 'shafi', label: 'Standard', detail: "Shafi'i, Maliki and Hanbali" },
+];
+
+export function methodLabel(id: CalculationMethodName): string {
+  return CALCULATION_METHODS.find((m) => m.id === id)?.label ?? id;
+}

@@ -24,9 +24,11 @@ export const DEFAULT_SETTINGS: UserSettings = {
   method: 'Karachi',
   madhab: 'hanafi',
   hijriAdjustment: 0,
+  remindersEnabled: true,
   reminders: { fajr: true, zuhr: true, asr: true, maghrib: true, isha: true },
   reminderMinutesBefore: 15,
   theme: 'system',
+  showLampFaces: true,
   language: 'en',
   onboarded: false,
 };
@@ -140,6 +142,15 @@ export function updateDay(
 export async function saveDays(days: DayRecord[], scope: Scope = 'real'): Promise<void> {
   if (days.length === 0) return;
   await AsyncStorage.multiSet(days.map((d) => [dayKeyFor(d.dayKey, scope), JSON.stringify(d)]));
+}
+
+/** Every day key that has something saved, oldest first. */
+export async function listSavedDayKeys(scope: Scope = 'real'): Promise<DayKey[]> {
+  const prefix = dayKeyFor('', scope);
+  return (await AsyncStorage.getAllKeys())
+    .filter((k) => k.startsWith(prefix))
+    .map((k) => k.slice(prefix.length))
+    .sort();
 }
 
 // --- reset

@@ -5,9 +5,10 @@
  *   const past = usePrayerTracking('2027-02-10');   // a day opened from the street
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { DailyProgress, DayKey, PrayerName, PrayerSlot, PrayerTimesResult } from '../types/prayer';
+import { DailyProgress, DayKey, LampLook, NoorMood, PrayerName, PrayerSlot, PrayerTimesResult } from '../types/prayer';
 import { daysBetween } from '../services/dateUtils';
-import { formatHijri, hijriForDayKey } from '../services/islamicDateService';
+import { formatHijri, hijriForDayKey, monthLength, monthName } from '../services/islamicDateService';
+import { lampLook, moodChangeIfMarked } from '../services/lampService';
 import { getNextPrayer, getPrayerSlots, getPrayerTimes } from '../services/prayerService';
 import { getDailyProgress, togglePrayer, ToggleResult } from '../services/trackingService';
 import { useSabeel } from './SabeelProvider';
@@ -18,6 +19,14 @@ export interface PrayerTracking {
   isToday: boolean;
   isDemo: boolean;
   hijriLabel: string;
+  /** "Day 14 of 30" / "Day 9 of Ramadan". */
+  dayNumber: number;
+  monthLength: number;
+  monthName: string;
+  /** Noor's look for this day (mood, colours, gold star, face on/off). */
+  look: LampLook;
+  /** For the qaza sheet: "Noor goes from happy to glowing". */
+  moodChangeIfMarked: { from: NoorMood; to: NoorMood };
   times: PrayerTimesResult;
   /** Five rows: time, whether the checkbox is open, and the saved record. */
   slots: PrayerSlot[];
@@ -58,8 +67,7 @@ export function usePrayerTracking(dayKey?: DayKey, dhikrTarget?: number): Prayer
   const slots = useMemo(() => {
     const records = progress?.dayKey === key ? progress.prayers : {};
     // Past days are open in full; future days are closed; today opens prayer by prayer.
-    const s = getPrayerSlots(times, app.now, records, isDemo || offset < 0);
-    return offset > 0 ? s.map((x) => ({ ...x, available: false })) : s;
+    return getPrayerSlots(times, app.now, records, { demo: isDemo, dayOffset: offset });
   }, [times, app.now, progress, key, isDemo, offset]);
 
   const toggle = useCallback(
@@ -79,15 +87,27 @@ export function usePrayerTracking(dayKey?: DayKey, dhikrTarget?: number): Prayer
     [key, app.today, app.todayTimes, app.scope, isDemo, app.markChanged],
   );
 
+  const hijri = hijriForDayKey(key, adjustment);
+  const shown = progress?.dayKey === key ? progress : null;
+  const look = lampLook(shown?.brightness ?? 0, {
+    dhikrComplete: shown?.dhikrComplete,
+    showFace: app.settings.showLampFaces,
+  });
+
   return {
     loading: progress?.dayKey !== key,
     dayKey: key,
     isToday: offset === 0,
     isDemo,
-    hijriLabel: formatHijri(hijriForDayKey(key, adjustment)),
+    hijriLabel: formatHijri(hijri),
+    dayNumber: hijri.day,
+    monthLength: monthLength(hijri.year, hijri.month),
+    monthName: monthName(hijri.month),
+    look,
+    moodChangeIfMarked: moodChangeIfMarked(shown?.completedCount ?? 0),
     times,
     slots,
-    progress: progress?.dayKey === key ? progress : null,
+    progress: shown,
     nextPrayer: offset === 0 && !isDemo ? getNextPrayer(times, app.now) : null,
     toggle,
     reload: load,

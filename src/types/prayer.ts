@@ -68,9 +68,21 @@ export interface MonthlyProgress {
   days: DailyProgress[];
   /** Days with at least one prayer marked. */
   litDays: number;
-  /** Days with all five prayers marked. */
+  /** Days with all five prayers marked ("radiant"). */
   fullDays: number;
   totalPrayers: number;
+  /** Days whose dhikr target was reached ("gold stars"). */
+  goldDays: number;
+  /** "14/30 days": today's day number, or the full length once the month is over. */
+  daysSoFar: number;
+  /** 1-based day number of today in this month, or null if today is not in it. */
+  todayIndex: number | null;
+  /** The month has ended (today is after its last day). */
+  isFinished: boolean;
+  /** Show the Eid street: Ramadan with every lamp radiant. */
+  isEid: boolean;
+  /** Show "A fresh street": today is day 1 of this month. */
+  isNewMonth: boolean;
 }
 
 /** Times for one app day, plus the next day's Fajr that closes Isha. */
@@ -85,6 +97,12 @@ export interface PrayerTimesResult {
   nextFajr: Date;
 }
 
+/**
+ * The five states of a prayer row (Figma "Prayer row states"):
+ * locked → open → prayed, or open → missed → qaza.
+ */
+export type PrayerRowState = 'locked' | 'open' | 'prayed' | 'missed' | 'qaza';
+
 /** One row of the Today screen. */
 export interface PrayerSlot {
   prayer: PrayerName;
@@ -94,7 +112,47 @@ export interface PrayerSlot {
   end: Date;
   /** The checkbox can be used: the prayer's time has begun (or demo mode). */
   available: boolean;
+  /** Which of the five row designs to show. */
+  state: PrayerRowState;
+  /** Its time is running right now: the "Now" badge. True for every row in demo. */
+  isNow: boolean;
   record?: PrayerRecord;
+}
+
+/** Noor's face, from 0% to 100% light. */
+export type NoorMood = 'sleeping' | 'waking' | 'calm' | 'happy' | 'glowing' | 'radiant';
+
+/** How to draw Noor for a given brightness (values from the Figma handoff). */
+export interface LampLook {
+  brightness: LampBrightness;
+  mood: NoorMood;
+  glassColor: string;
+  /** 0–1 */
+  shineOpacity: number;
+  /** 0–1 */
+  glowOpacity: number;
+  showBlush: boolean;
+  showSparkles: boolean;
+  /** Dhikr target reached: gold star (hides the finial) and gold frame. */
+  goldStar: boolean;
+  frameColor: string | null;
+  /** Settings → "Show Noor's face". */
+  showFace: boolean;
+}
+
+/** One past or current street, for the "Your streets" list. */
+export interface StreetSummary {
+  hijriYear: number;
+  hijriMonth: number;
+  monthName: string;
+  length: number;
+  /** Days so far: today's day number for the current month, the full length for past months. */
+  daysSoFar: number;
+  radiantDays: number;
+  goldDays: number;
+  isCurrent: boolean;
+  /** One brightness per day so far, for the row of small lamps. */
+  brightness: LampBrightness[];
 }
 
 export type CalculationMethodName =
@@ -128,10 +186,15 @@ export interface UserSettings {
   madhab: AsrMadhab;
   /** Days added to the calculated Islamic date for moon sighting: -2 … 2. */
   hijriAdjustment: number;
+  /** Master switch "Prayer reminders". Off = no reminders, per-prayer choices are kept. */
+  remindersEnabled: boolean;
   /** Reminder 15 minutes before each prayer, on or off per prayer. */
   reminders: Record<PrayerName, boolean>;
   reminderMinutesBefore: number;
+  /** 'system' is the design's "Auto". */
   theme: 'system' | 'light' | 'dark';
+  /** Settings → "Show Noor's face". Off = classic lanterns. */
+  showLampFaces: boolean;
   language: 'en' | 'ur';
   /** Shown the welcome screen already. */
   onboarded: boolean;
