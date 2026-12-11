@@ -2,7 +2,6 @@
  * Floating tab bar (Figma 25:226): a 56 dp pill of tabs plus the round Ask button,
  * 12 dp from the screen edges and bottom. The active tab shows icon + label on lilac;
  * the others are icon-only with an accessibility label. Ask is its own button, not a tab.
- * (The design also has a Qibla tab; it is added here when that screen exists.)
  */
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -13,6 +12,7 @@ import { Icon, Txt } from './ui';
 
 const TABS: Record<string, { label: string; icon: IconName }> = {
   index: { label: 'Today', icon: 'today' },
+  qibla: { label: 'Qibla', icon: 'compass' },
   street: { label: 'Street', icon: 'lantern' },
   settings: { label: 'Settings', icon: 'settings' },
 };
