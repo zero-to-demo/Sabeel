@@ -48,7 +48,6 @@ export function ShareSheet({ visible, onClose, month, showFace }: { visible: boo
       }
       await Asset.create(await capture());
       setSaved(true);
-      setNote('Saved. Share it with a friend.');
     } catch {
       setNote('Saving works in the Sabeel app on your phone.');
     } finally {
@@ -164,9 +163,19 @@ export function ShareSheet({ visible, onClose, month, showFace }: { visible: boo
         })}
       </View>
 
+      {/* Figma "Saved" state: a dark toast floating above the sheet. */}
+      {saved && (
+        <View pointerEvents="none" accessibilityLiveRegion="polite" style={[styles.toast, { backgroundColor: colors.night }]}>
+          <Icon name="checkCircle" size={18} color={colors.gold} />
+          <Txt v="small" color={colors.textOnNight}>
+            Saved. Share it with a friend
+          </Txt>
+        </View>
+      )}
+
       {note && (
-        <View style={[styles.note, { backgroundColor: saved ? colors.mint : colors.surfaceMuted }]}>
-          <Icon name={saved ? 'checkCircle' : 'info'} size={18} color={saved ? colors.textSuccess : colors.textAccent} />
+        <View style={[styles.note, { backgroundColor: colors.surfaceMuted }]}>
+          <Icon name="info" size={18} color={colors.textAccent} />
           <Txt v="small" style={{ flex: 1 }}>
             {note}
           </Txt>
@@ -208,6 +217,17 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  toast: {
+    position: 'absolute',
+    top: -64,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 999,
   },
   note: {
     flexDirection: 'row',

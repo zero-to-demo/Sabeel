@@ -172,6 +172,25 @@ export async function isDemoActive(): Promise<boolean> {
   return (await AsyncStorage.getItem(DEMO_ACTIVE_KEY)) === '1';
 }
 
+// --- saved ayahs and hadith (reader bookmark)
+
+const SAVED_KEY = `${ROOT}saved`;
+
+/** Saved items as "ayah:5" / "hadith:12" (kind and content day 1–30), newest first. */
+export async function getSaved(): Promise<string[]> {
+  const list = await readJson<string[]>(SAVED_KEY);
+  return Array.isArray(list) ? list.filter((x) => typeof x === 'string') : [];
+}
+
+export function toggleSaved(id: string): Promise<string[]> {
+  return serialize(SAVED_KEY, async () => {
+    const list = await getSaved();
+    const next = list.includes(id) ? list.filter((x) => x !== id) : [id, ...list];
+    await AsyncStorage.setItem(SAVED_KEY, JSON.stringify(next));
+    return next;
+  });
+}
+
 /** Wipe the Try Ramadan data only. */
 export function clearDemoData(): Promise<void> {
   return removeWithPrefix(DEMO);

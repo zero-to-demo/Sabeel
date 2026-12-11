@@ -72,6 +72,10 @@ export function SettingsScreen() {
           <ListRow icon="languages" title="Language" value={s.summary.language} onPress={() => router.push('/prefs/language')} />
         </RowGroup>
 
+        <RowGroup title="READING">
+          <ListRow icon="bookmark" title="Saved" subtitle="Ayahs and hadith you bookmarked" onPress={() => router.push('/saved')} />
+        </RowGroup>
+
         <RowGroup title="PRIVACY & DATA">
           <ListRow icon="shield" title="Privacy" onPress={() => router.push('/prefs/privacy')} />
           {!s.isDemo && <ListRow icon="sparkle" title="Try Ramadan demo" subtitle="29 lamps lit. Light the last one." onPress={() => s.enterDemo().then(() => router.navigate('/'))} />}

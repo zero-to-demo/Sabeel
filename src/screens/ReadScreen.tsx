@@ -1,36 +1,86 @@
 /**
  * Full ayah or hadith of the day (Figma 27:511 Ayah, 27:556 Hadith).
- * Copy and Share work; the design's Listen and Bookmark wait for audio and a saved list.
+ * Listen streams the ayah's recitation (Mishary Rashid Alafasy, everyayah.com) only when
+ * tapped; Bookmark saves it to Settings › Saved. `?day=N` opens another content day.
  */
+import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { Toast, type ToastData } from '../components/Toast';
 import { Chip, Icon, Txt } from '../components/ui';
 import type { IconName } from '../components/iconSet';
+import { DAILY_CONTENT, normalizeContentDay } from '../data/dailyContent';
 import { useDailyContent } from '../hooks/useDailyContent';
+import { savedId, useSaved } from '../hooks/useSaved';
 import { useSabeel } from '../hooks/SabeelProvider';
 import { isScholarVerified } from '../services/hadithService';
 import { hijriForDayKey } from '../services/islamicDateService';
 import { fonts, radius, shadow, useTheme } from '../theme';
 
+/** everyayah.com files are named SSSAAA.mp3, e.g. 002177 for Al-Baqarah 2:177. */
+const recitationUrl = (surah: number, ayah: number) =>
+  `https://everyayah.com/data/Alafasy_128kbps/${String(surah).padStart(3, '0')}${String(ayah).padStart(3, '0')}.mp3`;
+
 const dayMonth = (key: string) =>
   new Date(`${key}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
 export function ReadScreen() {
-  const { kind } = useLocalSearchParams<{ kind: string }>();
+  const { kind, day: dayParam } = useLocalSearchParams<{ kind: string; day?: string }>();
   const router = useRouter();
   const { colors } = useTheme();
   const app = useSabeel();
-  const c = useDailyContent();
+  const today = useDailyContent();
+  // Opened from Saved: that content day; otherwise today's.
+  const fixedDay = dayParam ? normalizeContentDay(Number(dayParam)) : null;
+  const c = fixedDay ? DAILY_CONTENT[fixedDay - 1] : today;
   const [toast, setToast] = useState<ToastData | null>(null);
   const ur = app.settings.language === 'ur';
   const hadith = kind === 'hadith';
   const item = hadith ? c.hadith : c.ayah;
   const verified = isScholarVerified(item);
-  const day = hijriForDayKey(app.today, app.demo ? 0 : app.settings.hijriAdjustment).day;
+  const day = fixedDay ?? hijriForDayKey(app.today, app.demo ? 0 : app.settings.hijriAdjustment).day;
+  const say = (message: string) => setToast({ id: Date.now(), message });
+
+  const { saved, toggle } = useSaved();
+  const id = savedId(hadith ? 'hadith' : 'ayah', c.day);
+  const isSaved = saved.includes(id);
+  const bookmark = async () => say((await toggle(id)) ? 'Saved. Find it in Settings › Saved' : 'Removed from Saved');
+
+  // Recitation: nothing is downloaded until Listen is tapped.
+  const player = useAudioPlayer(null);
+  const status = useAudioPlayerStatus(player);
+  const loaded = useRef(false);
+  const [waiting, setWaiting] = useState(false);
+  // Waiting for the first sound: tapped, not playing, nothing played yet.
+  const loading = waiting && !status.playing && status.currentTime === 0;
+  useEffect(() => {
+    if (!loading) return;
+    const t = setTimeout(() => {
+      setWaiting(false);
+      setToast({ id: Date.now(), message: 'Listening needs an internet connection.' });
+    }, 15000);
+    return () => clearTimeout(t);
+  }, [loading]);
+  const listen = async () => {
+    if (status.playing) {
+      player.pause();
+      setWaiting(false);
+      return;
+    }
+    if (!loaded.current) {
+      await setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
+      player.replace({ uri: recitationUrl(c.ayah.surah, c.ayah.ayah) });
+      loaded.current = true;
+    } else if (status.didJustFinish || (status.duration > 0 && status.currentTime >= status.duration - 0.1)) {
+      await player.seekTo(0);
+    }
+    setWaiting(true);
+    player.play();
+  };
+  const listenLabel = status.playing ? 'Pause' : loading ? 'Loading…' : 'Listen';
 
   // The chosen language goes first; both are always shown.
   const sections: { label: string; text: string; urdu: boolean }[] = [
@@ -42,7 +92,7 @@ export function ReadScreen() {
   const plain = [item.arabic, ...sections.map((s) => s.text), item.reference].join('\n\n');
   const copy = async () => {
     await Clipboard.setStringAsync(plain);
-    setToast({ id: Date.now(), message: 'Copied' });
+    say('Copied');
   };
   const share = () => Share.share({ message: `${plain}\n\nShared from Sabeel` }).catch(() => {});
 
@@ -56,14 +106,24 @@ export function ReadScreen() {
           <Txt v="h2" style={{ flex: 1, textAlign: 'center' }}>
             {hadith ? 'Hadith of the day' : 'Ayah of the day'}
           </Txt>
-          <View style={styles.round} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={isSaved ? 'Remove from Saved' : 'Save'}
+            accessibilityState={{ selected: isSaved }}
+            onPress={bookmark}
+            style={[styles.round, { backgroundColor: isSaved ? colors.lilac : colors.surface }, shadow.row]}
+          >
+            <Icon name="bookmark" size={20} color={isSaved ? colors.textAccent : undefined} />
+          </Pressable>
         </View>
 
         <View style={styles.hero}>
           <Txt v="h1">Day {day}</Txt>
-          <Txt v="serif" color={colors.textMuted}>
-            · {dayMonth(app.today)}
-          </Txt>
+          {!fixedDay && (
+            <Txt v="serif" color={colors.textMuted}>
+              · {dayMonth(app.today)}
+            </Txt>
+          )}
         </View>
 
         <View style={[styles.card, { backgroundColor: hadith ? colors.mint : colors.lilac }]}>
@@ -88,6 +148,7 @@ export function ReadScreen() {
         </View>
 
         <View style={styles.actions}>
+          {!hadith && <Action icon="volume" label={listenLabel} onPress={listen} />}
           <Action icon="copy" label="Copy" onPress={copy} />
           <Action icon="share" label="Share" onPress={share} />
         </View>
@@ -96,7 +157,7 @@ export function ReadScreen() {
           <Icon name="info" size={18} color={colors.textAccent} />
           <Txt v="small" color={colors.textMuted} style={{ flex: 1 }}>
             {verified ? 'Hand-picked for Ramadan and checked by a scholar.' : 'Hand-picked for Ramadan. A scholar has not reviewed it yet.'}{' '}
-            {hadith ? `Grade: ${c.hadith.gradeBasis}.` : `Translation: ${ur ? c.ayah.translators.urdu : c.ayah.translators.english}.`} Works offline.
+            {hadith ? `Grade: ${c.hadith.gradeBasis}.` : `Translation: ${ur ? c.ayah.translators.urdu : c.ayah.translators.english}.`} {hadith ? 'Works offline.' : 'Recitation by Mishary Rashid Alafasy; listening needs internet.'}
           </Txt>
         </View>
       </Screen>
