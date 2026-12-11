@@ -12,6 +12,7 @@ import { useSabeel } from './SabeelProvider';
 
 export function useDhikr(target = DEFAULT_DHIKR_TARGET, dayKey?: DayKey) {
   const app = useSabeel();
+  const { markChanged } = app;
   const key = dayKey ?? app.today;
   const [count, setCount] = useState(0);
   const [loaded, setLoaded] = useState(false);
@@ -38,10 +39,10 @@ export function useDhikr(target = DEFAULT_DHIKR_TARGET, dayKey?: DayKey) {
       // Only the street/lamp care about reaching the target (gold light).
       if (complete !== wasComplete.current) {
         wasComplete.current = complete;
-        app.markChanged();
+        markChanged();
       }
     },
-    [target, app.markChanged],
+    [target, markChanged],
   );
 
   const increment = useCallback(() => {

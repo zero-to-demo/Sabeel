@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AyahCard, DhikrCard, HadithCard } from '../components/DailyLight';
+import { FastingCard } from '../components/FastingCard';
 import { LampHero } from '../components/LampHero';
 import { PrayerRow } from '../components/PrayerRow';
 import { QazaSheet } from '../components/QazaSheet';
@@ -15,6 +16,8 @@ import { useSabeel } from '../hooks/SabeelProvider';
 import { useDailyContent, useDailyDhikr } from '../hooks/useDailyContent';
 import { usePrayerActions } from '../hooks/usePrayerActions';
 import { usePrayerTracking } from '../hooks/usePrayerTracking';
+import { clockOnDay, fastingState } from '../services/fastingService';
+import { RAMADAN } from '../services/islamicDateService';
 import { locationLabel } from '../services/locationService';
 import { PRAYER_LABELS } from '../services/prayerService';
 import { radius, shadow, useTheme } from '../theme';
@@ -95,6 +98,10 @@ export function TodayScreen() {
             ) : undefined
           }
         />
+
+        {(t.hijriMonth === RAMADAN || demo) && (
+          <FastingCard state={fastingState(t.times, demo ? clockOnDay(t.times.fajr, app.now) : app.now)} />
+        )}
 
         {/* Prayers */}
         <View style={{ gap: 10 }}>

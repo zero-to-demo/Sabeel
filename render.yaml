@@ -1,0 +1,23 @@
+# Render blueprint for the Ask assistant server (free plan).
+# Secrets are NOT stored here: enter them in the Render dashboard (sync: false).
+services:
+  - type: web
+    name: sabeel-assistant
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: QAF_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-flash-lite-latest
+      # Comma-separated origins of the deployed web app, e.g. https://sabeel.example.com
+      - key: ALLOWED_ORIGINS
+        sync: false

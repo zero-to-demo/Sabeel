@@ -6,7 +6,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { DayKey, PrayerTimesResult, SavedLocation, UserSettings } from '../types/prayer';
-import { DemoMonth, startDemo } from '../services/demoService';
+import { DemoMonth, resumeDemo, startDemo } from '../services/demoService';
 import { cityLocation, DEFAULT_CITY, hasMoved, refreshDeviceLocation } from '../services/locationService';
 import { initNotifications, syncPrayerReminders } from '../services/notificationService';
 import { getCurrentDayKey, getPrayerTimes } from '../services/prayerService';
@@ -48,14 +48,29 @@ export function SabeelProvider({ children }: { children: React.ReactNode }) {
   const [demo, setDemo] = useState<DemoMonth | null>(null);
   const [dataVersion, setDataVersion] = useState(0);
   const settingsRef = useRef<UserSettings | null>(null);
-  settingsRef.current = settings;
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
+
+  /** "Use my location: updates when you travel". Never prompts; only re-reads if already allowed. */
+  const followDevice = useCallback(async () => {
+    const current = settingsRef.current?.location;
+    if (current?.mode !== 'auto') return;
+    const fresh = await refreshDeviceLocation();
+    if (!fresh || !hasMoved(current, fresh)) return;
+    const next = await saveSettings({ location: fresh });
+    setSettings(next);
+    syncPrayerReminders(next).catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     let alive = true;
     (async () => {
-      const s = await getSettings();
+      const [s, resumed] = await Promise.all([getSettings(), resumeDemo()]);
       if (!alive) return;
       settingsRef.current = s;
+      // Set together, so the first screen is already the demo when it was left on.
+      setDemo(resumed);
       setSettings(s);
       try {
         await initNotifications();
@@ -68,7 +83,7 @@ export function SabeelProvider({ children }: { children: React.ReactNode }) {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [followDevice]);
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), TICK_MS);
@@ -83,20 +98,10 @@ export function SabeelProvider({ children }: { children: React.ReactNode }) {
       clearInterval(id);
       sub.remove();
     };
-  }, []);
+  }, [followDevice]);
 
   const markChanged = useCallback(() => setDataVersion((v) => v + 1), []);
 
-  /** "Use my location: updates when you travel". Never prompts; only re-reads if already allowed. */
-  const followDevice = useCallback(async () => {
-    const current = settingsRef.current?.location;
-    if (current?.mode !== 'auto') return;
-    const fresh = await refreshDeviceLocation();
-    if (!fresh || !hasMoved(current, fresh)) return;
-    const next = await saveSettings({ location: fresh });
-    setSettings(next);
-    syncPrayerReminders(next).catch(() => undefined);
-  }, []);
 
   const updateSettings = useCallback(async (patch: Partial<UserSettings>) => {
     const next = await saveSettings(patch);

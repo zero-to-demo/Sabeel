@@ -45,6 +45,7 @@ export function SettingsScreen() {
             <Txt v="body" color={colors.textOnGold} style={{ flex: 1 }}>
               You are in the Ramadan demo. Your own lamps are safe.
             </Txt>
+            <Button label="Replay" variant="ghost" style={{ height: 40, paddingHorizontal: 12 }} onPress={() => s.enterDemo().then(() => router.navigate('/'))} />
             <Button label="Exit" variant="secondary" style={{ height: 40, paddingHorizontal: 16 }} onPress={s.exitDemo} />
           </Card>
         )}
@@ -69,6 +70,10 @@ export function SettingsScreen() {
             right={<Switch label="Lamp faces" value={s.settings.showLampFaces} onValueChange={s.setShowLampFaces} />}
           />
           <ListRow icon="languages" title="Language" value={s.summary.language} onPress={() => router.push('/prefs/language')} />
+        </RowGroup>
+
+        <RowGroup title="READING">
+          <ListRow icon="bookmark" title="Saved" subtitle="Ayahs and hadith you bookmarked" onPress={() => router.push('/saved')} />
         </RowGroup>
 
         <RowGroup title="PRIVACY & DATA">
