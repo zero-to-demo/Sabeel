@@ -17,11 +17,21 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.zerotodemo.sabeel",
-      "versionCode": 1,
+      "versionCode": 2,
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
       ]
     },
     "web": {
@@ -52,12 +62,10 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "Sabeel saves the street picture you make to your photos.",
+          "photosPermission": false,
           "savePhotosPermission": "Sabeel saves the street picture you make to your photos.",
           "isAccessMediaLocationEnabled": false,
-          "granularPermissions": [
-            "photo"
-          ]
+          "granularPermissions": []
         }
       ],
       [
@@ -67,7 +75,8 @@
           "enableBackgroundPlayback": false,
           "enableBackgroundRecording": false
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "scheme": "sabeel",
     "extra": {

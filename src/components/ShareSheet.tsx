@@ -41,7 +41,7 @@ export function ShareSheet({ visible, onClose, month, showFace }: { visible: boo
     setBusy(true);
     setNote(null);
     try {
-      const perm = await requestPermissionsAsync(true, ['photo']);
+      const perm = await requestPermissionsAsync(true, []);
       if (!perm.granted) {
         setNote('Allow Sabeel to add photos to save the picture.');
         return;
