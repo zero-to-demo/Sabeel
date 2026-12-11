@@ -69,7 +69,7 @@ export const layout = {
   rowHeight: 72,
   buttonHeight: 56,
   touch: 44,
-  tabBarHeight: 68,
+  tabBarHeight: 56,
   tabBarInset: 12,
   /** Scroll content leaves room for the floating tab bar. */
   scrollBottom: 112,

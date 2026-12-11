@@ -23,6 +23,8 @@ export interface PrayerTracking {
   dayNumber: number;
   monthLength: number;
   monthName: string;
+  /** Islamic month number (9 = Ramadan). */
+  hijriMonth: number;
   /** Noor's look for this day (mood, colours, gold star, face on/off). */
   look: LampLook;
   /** For the qaza sheet: "Noor goes from happy to glowing". */
@@ -108,6 +110,7 @@ export function usePrayerTracking(dayKey?: DayKey, dhikrTarget?: number): Prayer
     dayNumber: hijri.day,
     monthLength: monthLength(hijri.year, hijri.month),
     monthName: monthName(hijri.month),
+    hijriMonth: hijri.month,
     look,
     moodChangeIfMarked: moodChangeIfMarked(shown?.completedCount ?? 0),
     times,

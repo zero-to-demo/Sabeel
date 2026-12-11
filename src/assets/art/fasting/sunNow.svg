@@ -1,0 +1,24 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="sun-now">
+<circle id="glow" cx="18" cy="18" r="18" fill="url(#paint0_radial_0_56)"/>
+<circle id="ray" cx="30" cy="18" r="1.5" fill="#F4B23A"/>
+<circle id="ray_2" cx="26.4853" cy="26.4853" r="1.5" fill="#F4B23A"/>
+<circle id="ray_3" cx="18" cy="30" r="1.5" fill="#F4B23A"/>
+<circle id="ray_4" cx="9.51472" cy="26.4853" r="1.5" fill="#F4B23A"/>
+<circle id="ray_5" cx="6" cy="18" r="1.5" fill="#F4B23A"/>
+<circle id="ray_6" cx="9.51472" cy="9.51472" r="1.5" fill="#F4B23A"/>
+<circle id="ray_7" cx="18" cy="6" r="1.5" fill="#F4B23A"/>
+<circle id="ray_8" cx="26.4853" cy="9.51472" r="1.5" fill="#F4B23A"/>
+<circle id="core" cx="18" cy="18" r="7.25" fill="#FFCB4D" stroke-width="1.5" stroke="#F4B23A"/>
+<circle id="eye" cx="15" cy="17" r="1" fill="#3B2A1A"/>
+<circle id="eye_2" cx="20.5" cy="17" r="1" fill="#3B2A1A"/>
+<path id="smile" d="M15 20.5C17 22.1667 19 22.1667 21 20.5" stroke-width="1.2" stroke-linecap="round" stroke="#3B2A1A"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_56" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(18 18) scale(36)">
+<stop stop-color="#FFD15C" stop-opacity="0.9"/>
+<stop offset="0.5" stop-color="#FFD15C" stop-opacity="0.35"/>
+<stop offset="1" stop-color="#FFD15C" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>
