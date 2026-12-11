@@ -81,6 +81,10 @@ npm test                 # server tests with the external APIs stubbed
 
 In the app, set `EXPO_PUBLIC_ASSISTANT_URL` to the server address.
 
+### Deploying the server
+
+`render.yaml` is a [Render](https://render.com) blueprint for the free plan (added on the `fix/content-gaps` branch). Create a new Blueprint from this repo, then enter `GEMINI_API_KEY`, `QAF_API_KEY` and `ALLOWED_ORIGINS` (the web app's address) in the Render dashboard. They are never stored in the repo. Check `https://<your-service>/health`, then point `EXPO_PUBLIC_ASSISTANT_URL` at the service. Free services sleep when idle, so the first question after a break can be slow.
+
 ### Security
 
 - API keys exist **only** in `server/.env`, which is ignored by git. They are never in the Expo app.
