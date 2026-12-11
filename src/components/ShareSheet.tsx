@@ -5,7 +5,7 @@
  */
 import { Asset, requestPermissionsAsync } from 'expo-media-library';
 import * as Sharing from 'expo-sharing';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { type HostInstance, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { useTheme } from '../theme';
@@ -23,7 +23,11 @@ export function ShareSheet({ visible, onClose, month, showFace }: { visible: boo
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
   const shot = useRef<HostInstance>(null);
+  // The picture for the current choice, made ahead of time so Share opens at once.
+  const ready = useRef<{ key: string; uri: Promise<string> } | null>(null);
+  const choice = [shape, look, showFace, month.hijriYear, month.hijriMonth, month.daysSoFar, month.totalPrayers, month.goldDays].join('|');
 
   const pick = (fn: () => void) => {
     fn();
@@ -31,9 +35,38 @@ export function ShareSheet({ visible, onClose, month, showFace }: { visible: boo
     setNote(null);
   };
 
-  const capture = () => captureRef(shot, { format: 'png', quality: 1, result: 'tmpfile' });
+  // The SVG art can need a frame or two before it is drawn, so a failed capture is retried.
+  const snap = async (): Promise<string> => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await captureRef(shot, { format: 'png', quality: 1, result: 'tmpfile' });
+      } catch (e) {
+        if (attempt >= 3) throw e;
+        await new Promise((r) => setTimeout(r, 250));
+      }
+    }
+  };
+  const capture = () => {
+    if (ready.current?.key !== choice) ready.current = { key: choice, uri: snap() };
+    const pending = ready.current;
+    return pending.uri.catch((e) => {
+      if (ready.current === pending) ready.current = null; // try afresh next time
+      throw e;
+    });
+  };
+
+  // Start making the picture once the sheet has opened, and again after each change.
+  useEffect(() => {
+    if (!visible || Platform.OS === 'web') return;
+    const t = setTimeout(() => {
+      capture().catch(() => {});
+    }, 450);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, choice]);
 
   const save = async () => {
+    if (busy) return;
     if (Platform.OS === 'web') {
       setNote('Saving works in the Sabeel app on your phone.');
       return;
@@ -49,13 +82,15 @@ export function ShareSheet({ visible, onClose, month, showFace }: { visible: boo
       await Asset.create(await capture());
       setSaved(true);
     } catch {
-      setNote('Saving works in the Sabeel app on your phone.');
+      setNote('Could not save the picture. Try again.');
     } finally {
       setBusy(false);
     }
   };
 
   const share = async () => {
+    if (sharing) return; // ignore extra taps while the share menu is on its way
+    setSharing(true);
     setNote(null);
     try {
       if (!(await Sharing.isAvailableAsync())) throw new Error('unavailable');
@@ -64,7 +99,9 @@ export function ShareSheet({ visible, onClose, month, showFace }: { visible: boo
         dialogTitle: 'Share your street',
       });
     } catch {
-      setNote('Sharing works in the Sabeel app on your phone.');
+      setNote(Platform.OS === 'web' ? 'Sharing works in the Sabeel app on your phone.' : 'Could not make the picture. Try again.');
+    } finally {
+      setSharing(false);
     }
   };
 
@@ -184,7 +221,7 @@ export function ShareSheet({ visible, onClose, month, showFace }: { visible: boo
 
       <View style={{ gap: 10 }}>
         <Button label={saved ? 'Saved to your photos' : 'Save image to photos'} busy={busy} disabled={saved} onPress={save} />
-        <Button label="Share" icon="share" variant="secondary" onPress={share} />
+        <Button label="Share" icon="share" variant="secondary" busy={sharing} onPress={share} />
       </View>
     </Sheet>
   );

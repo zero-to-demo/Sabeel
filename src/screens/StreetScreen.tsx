@@ -117,6 +117,7 @@ export function StreetScreen() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Share your street"
+                  hitSlop={8}
                   onPress={() => setSharing(true)}
                   style={[styles.shareBtn, sky.dark ? { backgroundColor: colors.nightRaised } : [{ backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }, shadow.row]]}
                 >
