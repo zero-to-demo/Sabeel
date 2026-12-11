@@ -41,6 +41,7 @@ export interface PrayerTracking {
 
 export function usePrayerTracking(dayKey?: DayKey, dhikrTarget?: number): PrayerTracking {
   const app = useSabeel();
+  const { markChanged } = app;
   const key = dayKey ?? app.today;
   const offset = daysBetween(app.today, key);
   const isDemo = !!app.demo;
@@ -55,14 +56,18 @@ export function usePrayerTracking(dayKey?: DayKey, dhikrTarget?: number): Prayer
     [key, offset, app.todayTimes, app.location, app.settings.method, app.settings.madhab],
   );
 
-  const load = useCallback(async () => {
-    const p = await getDailyProgress({ dayKey: key, today: app.today, adjustment, dhikrTarget, scope: app.scope });
-    setProgress(p);
-  }, [key, app.today, adjustment, dhikrTarget, app.scope]);
+  const [reloads, setReloads] = useState(0);
+  const load = useCallback(() => setReloads((n) => n + 1), []);
 
   useEffect(() => {
-    load();
-  }, [load, app.dataVersion]);
+    let alive = true;
+    getDailyProgress({ dayKey: key, today: app.today, adjustment, dhikrTarget, scope: app.scope }).then(
+      (p) => alive && setProgress(p),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [key, app.today, adjustment, dhikrTarget, app.scope, app.dataVersion, reloads]);
 
   const slots = useMemo(() => {
     const records = progress?.dayKey === key ? progress.prayers : {};
@@ -81,10 +86,10 @@ export function usePrayerTracking(dayKey?: DayKey, dhikrTarget?: number): Prayer
         scope: app.scope,
         demo: isDemo,
       });
-      if (res.ok) app.markChanged();
+      if (res.ok) markChanged();
       return res;
     },
-    [key, app.today, app.todayTimes, app.scope, isDemo, app.markChanged],
+    [key, app.today, app.todayTimes, app.scope, isDemo, markChanged],
   );
 
   const hijri = hijriForDayKey(key, adjustment);
