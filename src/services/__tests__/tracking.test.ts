@@ -1,10 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PRAYERS } from '../../types/prayer';
-import { startDemo, getDemoMonth } from '../demoService';
+import { getDemoMonth, resumeDemo, startDemo } from '../demoService';
 import { daysOfMonth, hijriForDayKey } from '../islamicDateService';
 import { brightnessForCount, countPrayers } from '../lampService';
 import { getPrayerTimes } from '../prayerService';
-import { clearAllData, getDay, getSettings, updateSettings } from '../storageService';
+import { clearAllData, clearDemoData, getDay, getSettings, updateSettings } from '../storageService';
 import { getDailyProgress, getMonthlyProgress, incrementDhikr, togglePrayer } from '../trackingService';
 import { planReminders } from '../notificationService';
 
@@ -199,6 +199,17 @@ describe('Try Ramadan demo', () => {
     expect(month.days[29].isToday).toBe(true);
     expect(month.days.some((d) => d.qazaCount > 0)).toBe(true);
     expect(Object.keys((await getDay(DAY)).prayers)).toHaveLength(5);
+  });
+
+  it('stays on after the app restarts, until the user exits or resets', async () => {
+    expect(await resumeDemo()).toBeNull();
+    await startDemo();
+    expect(await resumeDemo()).toEqual(getDemoMonth());
+    await clearDemoData(); // Exit demo
+    expect(await resumeDemo()).toBeNull();
+    await startDemo();
+    await clearAllData(); // Reset all data
+    expect(await resumeDemo()).toBeNull();
   });
 });
 

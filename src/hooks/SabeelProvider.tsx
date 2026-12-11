@@ -6,7 +6,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { DayKey, PrayerTimesResult, SavedLocation, UserSettings } from '../types/prayer';
-import { DemoMonth, startDemo } from '../services/demoService';
+import { DemoMonth, resumeDemo, startDemo } from '../services/demoService';
 import { cityLocation, DEFAULT_CITY, hasMoved, refreshDeviceLocation } from '../services/locationService';
 import { initNotifications, syncPrayerReminders } from '../services/notificationService';
 import { getCurrentDayKey, getPrayerTimes } from '../services/prayerService';
@@ -66,9 +66,11 @@ export function SabeelProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const s = await getSettings();
+      const [s, resumed] = await Promise.all([getSettings(), resumeDemo()]);
       if (!alive) return;
       settingsRef.current = s;
+      // Set together, so the first screen is already the demo when it was left on.
+      setDemo(resumed);
       setSettings(s);
       try {
         await initNotifications();

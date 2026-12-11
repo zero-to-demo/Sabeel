@@ -11,7 +11,7 @@ import Skyline from '../assets/art/skyline.svg';
 import Wire from '../assets/art/wire.svg';
 import { LampArt } from '../components/lamp/Lamp';
 import { Sheet } from '../components/Sheet';
-import { Icon, Txt } from '../components/ui';
+import { Button, Icon, Txt } from '../components/ui';
 import { useSabeel } from '../hooks/SabeelProvider';
 import { useStreet } from '../hooks/useStreet';
 import { FUTURE_LAMP_OPACITY, STREET_LAMP_SCALE } from '../services/lampService';
@@ -99,6 +99,15 @@ export function StreetScreen() {
                   May Allah accept it from you. Shawwal starts a fresh street, and this one stays here.
                 </Txt>
               </View>
+            )}
+            {eid && app.demo && (
+              <Button
+                label="Replay demo"
+                icon="refresh"
+                variant="secondary"
+                onNight
+                onPress={() => app.enterDemo().then(() => router.navigate('/'))}
+              />
             )}
             {m && (
               <View style={styles.stats}>

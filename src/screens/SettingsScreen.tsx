@@ -45,6 +45,7 @@ export function SettingsScreen() {
             <Txt v="body" color={colors.textOnGold} style={{ flex: 1 }}>
               You are in the Ramadan demo. Your own lamps are safe.
             </Txt>
+            <Button label="Replay" variant="ghost" style={{ height: 40, paddingHorizontal: 12 }} onPress={() => s.enterDemo().then(() => router.navigate('/'))} />
             <Button label="Exit" variant="secondary" style={{ height: 40, paddingHorizontal: 16 }} onPress={s.exitDemo} />
           </Card>
         )}

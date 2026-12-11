@@ -6,7 +6,7 @@
 import { DayKey, DayRecord, PRAYERS, PrayerRecord } from '../types/prayer';
 import { daysOfMonth, monthLength, RAMADAN } from './islamicDateService';
 import { DEFAULT_DHIKR_TARGET } from './trackingService';
-import { clearDemoData, saveDays } from './storageService';
+import { clearDemoData, isDemoActive, saveDays, setDemoActive } from './storageService';
 
 /** Ramadan 1448 (expected around 8 February 2027) has 30 days in the table. */
 export const DEMO_HIJRI_YEAR = 1448;
@@ -48,7 +48,13 @@ export async function startDemo(): Promise<DemoMonth> {
     return { dayKey, prayers, dhikrCount: dayNum % 4 === 0 ? 10 : DEFAULT_DHIKR_TARGET };
   });
   await saveDays(records, 'demo');
+  await setDemoActive();
   return month;
+}
+
+/** The demo the user left on last time (it stays on after the app is closed), or null. */
+export async function resumeDemo(): Promise<DemoMonth | null> {
+  return (await isDemoActive()) ? getDemoMonth() : null;
 }
 
 export function demoMonthLength() {

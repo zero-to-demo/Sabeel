@@ -6,6 +6,7 @@
  *   sabeel:v1:settings          UserSettings
  *   sabeel:v1:day:YYYY-MM-DD    DayRecord (prayers + dhikr count)
  *   sabeel:demo:day:…           the same, for Try Ramadan; never mixed with real data
+ *   sabeel:demo:active          "1" while the demo is on, so it survives closing the app
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DayKey, DayRecord, PRAYERS, UserSettings } from '../types/prayer';
@@ -158,6 +159,17 @@ export async function listSavedDayKeys(scope: Scope = 'real'): Promise<DayKey[]>
 async function removeWithPrefix(prefix: string) {
   const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(prefix));
   if (keys.length) await AsyncStorage.multiRemove(keys);
+}
+
+const DEMO_ACTIVE_KEY = `${DEMO}active`;
+
+/** Remember that the demo is on. Cleared with the rest of the demo data. */
+export function setDemoActive(): Promise<void> {
+  return AsyncStorage.setItem(DEMO_ACTIVE_KEY, '1');
+}
+
+export async function isDemoActive(): Promise<boolean> {
+  return (await AsyncStorage.getItem(DEMO_ACTIVE_KEY)) === '1';
 }
 
 /** Wipe the Try Ramadan data only. */
