@@ -34,12 +34,17 @@ export function ReadScreen() {
             {c.ayah.transliteration}
           </Txt>
         )}
-        {ur ? (
-          <Txt v="urdu" style={{ textAlign: 'right', writingDirection: 'rtl' }}>
-            {item.urdu}
-          </Txt>
-        ) : (
-          <Txt v="body">“{item.english}”</Txt>
+        {/* Both translations are always shown; the chosen language goes first. */}
+        {(ur ? ['urdu', 'english'] : ['english', 'urdu']).map((lang, i) =>
+          lang === 'urdu' ? (
+            <Txt key={lang} v={i === 0 ? 'urdu' : 'small'} color={i === 0 ? undefined : colors.textMuted} style={{ textAlign: 'right', writingDirection: 'rtl' }}>
+              {item.urdu}
+            </Txt>
+          ) : (
+            <Txt key={lang} v={i === 0 ? 'body' : 'small'} color={i === 0 ? undefined : colors.textMuted}>
+              “{item.english}”
+            </Txt>
+          ),
         )}
         <Txt v="caption" color={colors.textMuted}>
           {item.reference}

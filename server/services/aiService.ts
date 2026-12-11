@@ -17,15 +17,17 @@ export function aiConfigured(): boolean {
 }
 
 async function generate(system: string, user: string, maxTokens: number): Promise<string> {
-  try {
-    return await generateOnce(system, user, maxTokens);
-  } catch (e) {
-    // One retry for busy/transient errors (503, 429, network), then give up gracefully.
-    if (e instanceof AiError && /returned (503|429|500)|request failed/.test(e.message)) {
-      await new Promise((r) => setTimeout(r, 1200));
-      return generateOnce(system, user, maxTokens);
+  // Gemini's free tier is sometimes briefly overloaded (503/429). Retry a few times with
+  // a growing pause, then give up gracefully.
+  const pauses = [1200, 2500, 4000];
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await generateOnce(system, user, maxTokens);
+    } catch (e) {
+      const transient = e instanceof AiError && /returned (503|429|500)|request failed/.test(e.message);
+      if (!transient || attempt >= pauses.length) throw e;
+      await new Promise((r) => setTimeout(r, pauses[attempt]));
     }
-    throw e;
   }
 }
 
