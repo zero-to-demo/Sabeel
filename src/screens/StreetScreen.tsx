@@ -10,6 +10,7 @@ import HeroBlob from '../assets/art/heroBlob.svg';
 import Skyline from '../assets/art/skyline.svg';
 import Wire from '../assets/art/wire.svg';
 import { LampArt } from '../components/lamp/Lamp';
+import { ShareSheet } from '../components/ShareSheet';
 import { Sheet } from '../components/Sheet';
 import { Button, Icon, Txt } from '../components/ui';
 import { useSabeel } from '../hooks/SabeelProvider';
@@ -37,6 +38,7 @@ export function StreetScreen() {
   const app = useSabeel();
   const street = useStreet();
   const [picker, setPicker] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const m = street.month;
 
   const strands: DailyProgress[][] = [];
@@ -68,17 +70,29 @@ export function StreetScreen() {
 
           {/* Header */}
           <View style={styles.header}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={m ? `${m.monthName} ${m.hijriYear}. Show your streets` : 'Your streets'}
-              onPress={() => setPicker(true)}
-              style={[styles.monthPill, { backgroundColor: colors.nightRaised }]}
-            >
-              <Txt v="overline" color={colors.gold}>
-                {m ? `${m.monthName.toUpperCase()} ${m.hijriYear}` : ' '}
-              </Txt>
-              <Icon name="chevronDown" size={16} color={colors.gold} />
-            </Pressable>
+            <View style={styles.topRow}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={m ? `${m.monthName} ${m.hijriYear}. Show your streets` : 'Your streets'}
+                onPress={() => setPicker(true)}
+                style={[styles.monthPill, { backgroundColor: colors.nightRaised }]}
+              >
+                <Txt v="overline" color={colors.gold}>
+                  {m ? `${m.monthName.toUpperCase()} ${m.hijriYear}` : ' '}
+                </Txt>
+                <Icon name="chevronDown" size={16} color={colors.gold} />
+              </Pressable>
+              {m && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Share your street"
+                  onPress={() => setSharing(true)}
+                  style={[styles.shareBtn, { backgroundColor: colors.nightRaised }]}
+                >
+                  <Icon name="share" size={20} color={colors.textOnNight} />
+                </Pressable>
+              )}
+            </View>
             <View style={styles.title}>
               <Txt v="display" color={colors.textOnNight}>
                 {eid ? 'Eid' : fresh ? 'A fresh' : 'Your'}
@@ -150,6 +164,8 @@ export function StreetScreen() {
           <Skyline width={360} height={200} />
         </View>
       </ScrollView>
+
+      {m && <ShareSheet visible={sharing} onClose={() => setSharing(false)} month={m} showFace={app.settings.showLampFaces} />}
 
       <PastStreets
         visible={picker}
@@ -262,6 +278,8 @@ const styles = StyleSheet.create({
   frame: { width: 360, alignSelf: 'center' },
   star: { position: 'absolute', width: 2.5, height: 2.5, borderRadius: 2, opacity: 0.8 },
   header: { paddingHorizontal: 16, gap: 8, alignItems: 'flex-start' },
+  topRow: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  shareBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   monthPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 12, paddingRight: 8, paddingVertical: 6, borderRadius: radius.pill, minHeight: 28 },
   title: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   stats: { flexDirection: 'row', gap: 8, paddingTop: 4, alignSelf: 'stretch' },

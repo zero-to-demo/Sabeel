@@ -47,7 +47,19 @@
           "locationWhenInUsePermission": "Sabeel uses your location only to work out prayer times on your phone. It is never uploaded."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      "expo-sharing",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Sabeel saves the street picture you make to your photos.",
+          "savePhotosPermission": "Sabeel saves the street picture you make to your photos.",
+          "isAccessMediaLocationEnabled": false,
+          "granularPermissions": [
+            "photo"
+          ]
+        }
+      ]
     ],
     "scheme": "sabeel",
     "extra": {
