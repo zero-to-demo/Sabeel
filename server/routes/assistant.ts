@@ -75,6 +75,8 @@ async function handle(question: string, language: AssistantLanguage): Promise<As
   } catch (e) {
     if (e instanceof QafError || e instanceof AiError) console.warn('[assistant]', e.message);
     else console.error('[assistant] unexpected error', e);
+    // If the AI is down but the user shared a feeling, still offer the bundled, labelled ayah.
+    if (suggestion) return { kind: 'suggestion', message: msg(FEELING_NOTE, language), sources: [], suggestion };
     return { kind: 'unavailable', message: msg(UNAVAILABLE_MESSAGE, language), sources: [] };
   }
 }
