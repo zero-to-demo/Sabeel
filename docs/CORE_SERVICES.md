@@ -1,6 +1,6 @@
 # Core services: how the frontend connects
 
-This is the prayer tracking, lamp, Islamic date, storage and reminder logic. It has no UI. Screens use **four hooks** and never touch AsyncStorage directly.
+This is the prayer tracking, lamp, Islamic date, storage, reminder, fasting-time and Qibla logic. It has no UI. Screens use **four hooks** (plus `useHeading` for the compass) and never touch AsyncStorage directly.
 
 ```ts
 import { SabeelProvider, usePrayerTracking, useStreet, useDhikr, useSettings } from './src';
@@ -143,7 +143,61 @@ With "Use my location" on, the location refreshes by itself each time the app op
 
 Reminders only work on Android (and iOS), and `notificationsSupported` is `false` on web. Hide the reminder toggles there, or show "Android only". The reminder reads "Asr in 15 minutes / Noor is waiting to light up ✦", as in the design.
 
-## 6. Try Ramadan (demo mode)
+## 6. Suhoor and Iftar: `fastingState()`
+
+The Today card ("Suhoor & Iftar", Figma 120:17760) only reads the day's prayer times. Suhoor ends at Fajr and Iftar starts at Maghrib.
+
+```tsx
+import { fastingState } from './src/services/fastingService';
+
+const f = fastingState(times, now);   // times from usePrayerTracking() / getPrayerTimes()
+<Chip>{f.countdown}</Chip>             // "Iftar in 1h 47m", or "Suhoor ends in 9h 5m"
+<Time label="Suhoor ends" at={f.suhoorEnds} />
+<Time label="Iftar starts" at={f.iftar} />
+<Sun progress={f.progress} />          // 0 at Fajr, 1 at Maghrib: where the sun sits on the wire
+```
+
+| Field | Meaning |
+|---|---|
+| `phase` | `before` (before Fajr), `fasting` (Fajr to Maghrib), `after` (Iftar has passed) |
+| `suhoorEnds` | Fajr today, or tomorrow's Fajr once Iftar has passed |
+| `iftar` | Maghrib today |
+| `progress` | 0 to 1, how far the sun has moved along the wire |
+| `countdown` | Ready-made text such as "Iftar in 1h 47m" |
+
+The card is shown on Today during Ramadan, and always in the demo. In the demo, `clockOnDay(day, now)` puts the clock on the demo day so the sun sits at a sensible place. `formatDuration(ms)` gives "1h 47m", "47m" or "1m".
+
+## 7. Qibla compass: `qiblaService` and `useHeading()`
+
+```tsx
+import { qiblaBearing, distanceToKaabaKm, turnHint } from './src/services/qiblaService';
+import { useHeading } from './src/hooks/useHeading';
+
+const bearing = qiblaBearing(lat, lon);        // degrees clockwise from true north, e.g. 255
+const km = distanceToKaabaKm(lat, lon);        // great-circle distance to Makkah
+const { status, heading, accuracy, enable } = useHeading();
+const hint = turnHint(bearing, heading ?? 0);  // { aligned, label: "Turn right 31°", right }
+```
+
+- The bearing comes from adhan's `Qibla`. The distance uses the haversine formula. Both work offline, from the saved location.
+- `turnHint` counts as aligned within `ALIGNED_WITHIN` (5°). The aligned label is "You're facing the Qibla", and the screen switches to its gold state.
+- `useHeading()` reads the phone's compass with expo-location's heading watch. `status` is `loading`, `unsupported` (web, or no sensor), `needsPermission` or `live`. It never asks by itself: call `enable()` when the user taps. The heading stays on the phone.
+- `accuracy` is 0 (unreliable) to 3 (high) on Android. A low value is the cue to offer the "Calibrate your compass" figure-8 sheet.
+
+## 8. Share your street: `ShareSheet` and `ShareCard`
+
+The Street screen's share button opens `ShareSheet`, which takes the month from `useStreet()`.
+
+| Choice | Options |
+|---|---|
+| Shape | `story` (360 × 640, 9:16) or `post` (360 × 450, 4:5) |
+| Look | `night` or `dawn` |
+
+- `ShareCard` draws the picture on a fixed 360-wide canvas, so it looks the same on every phone. It shows lamps and counts only: the 30 lamps on three wires, days, radiant and gold stars, the Sabeel name, and "Light your own street". It never shows a name, location or prayer details.
+- The sheet captures the card with `react-native-view-shot`, ahead of time, so Share opens at once. **Save image** uses `expo-media-library` (the app asks only for permission to save), and **Share** uses `expo-sharing` to open the phone's share menu for Stories, Status, Posts and more.
+- Nothing is uploaded. On the web build the sheet shows a note to use the phone app.
+
+## 9. Try Ramadan (demo mode)
 
 `enterDemo()` opens a sample **Ramadan 1448** of 30 days. Days 1–29 are fully lit, with a few qaza prayers to show that qaza still lights the lamp. Day 30 is "today", with all five prayers open. Every hook switches to the demo automatically. The demo is saved under separate keys, so it never mixes with real progress, and `exitDemo()` wipes it.
 
@@ -172,8 +226,9 @@ Everything the hooks do is also available as plain functions in `src/services/`:
 ## Tests
 
 ```bash
-npm test          # 50 tests: midnight/Fajr edges, qaza, month ends, 29/30-day months,
-                  # moon-sighting adjustment, quick taps, restart, demo, reminders
+npm test          # midnight/Fajr edges, qaza, month ends, 29/30-day months, moon-sighting
+                  # adjustment, quick taps, restart, demo, reminders, content, saved items,
+                  # Suhoor and Iftar, Qibla bearing and turn hints
 npm run typecheck
 ```
 

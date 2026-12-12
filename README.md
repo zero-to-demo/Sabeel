@@ -17,10 +17,15 @@ It is for a practising Muslim with an Android phone who wants to pray all five p
 | | Feature | Status |
 |---|---|---|
 | 1 | **Prayer tracker and street.** Fajr, Zuhr, Asr, Maghrib and Isha with times and checkboxes. Each prayer adds 20% light, qaza included. One lamp per day of the Islamic month (29 or 30); past months stay viewable. | Must-have |
-| 2 | **Dhikr of the day.** Arabic, transliteration, Urdu and English, source, target count and a tap counter saved on the device. Reaching the target turns the day's light gold. | Must-have |
+| 2 | **Dhikr of the day.** Arabic, transliteration, Urdu and English, source, target count and a tap counter saved on the device. Reaching the target gives the day a gold star; the lamp's brightness does not change. | Must-have |
 | 3 | **Ayah and hadith of the day.** Arabic with Urdu and English, exact reference, and for hadith the authenticity grade. Thirty days of content, bundled so it works offline. | Must-have |
-| 4 | **Ask.** An AI assistant that answers general questions with sources, refers rulings to a scholar, and says so when it can't find a reliable source. | Optional, built last |
-| 5 | **Settings.** Automatic location or city, University of Karachi method and Hanafi Asr by default, reminders 15 minutes before each prayer, Islamic date adjustment of one or two days, language, appearance, privacy. | Must-have |
+| 4 | **Suhoor and Iftar card.** On Today during Ramadan: when Suhoor ends (Fajr) and Iftar starts (Maghrib) for the user's location, a live countdown, and a small sun that travels along a wire between the two. | Must-have |
+| 5 | **Qibla compass.** A dial that turns with the phone, a Kaaba marker at the Qibla bearing, a "Turn right 31°" hint, and a gold "You're facing the Qibla" state when aligned. Shows the bearing, the direction you face and the distance to Makkah. Includes a figure-8 calibration sheet. Works offline. | Must-have |
+| 6 | **Share your street.** A share button on Street opens a sheet to make a picture of the month's lamps as a Story (9:16) or Post (4:5), in a Night or Dawn look. Save it to photos or send it through the phone's share menu. The picture shows only lamps and counts, never a name or prayer details. | Must-have |
+| 7 | **Ask.** An AI assistant, opened from the round button next to the menu. It answers general questions with sources, refers rulings to a scholar, and says so when it can't find a reliable source. | Optional, built last |
+| 8 | **Settings.** Automatic location or city, University of Karachi method and Hanafi Asr by default, reminders 15 minutes before each prayer, Islamic date adjustment of one or two days, language, appearance (light, dark or automatic), privacy. | Must-have |
+
+**Look and feel.** Every screen except the welcome screens has a light ("dawn") and a dark ("night") version, chosen in Settings, Appearance. In dark mode the street is a night sky; in light mode it is a soft dawn. Appearance also has a switch to show or hide Noor's face.
 
 **For judges:** no sign-in is needed. Tap **Try Ramadan** on the welcome screen to open a sample Ramadan with 29 lamps lit, then light the last one.
 
@@ -31,7 +36,28 @@ It is for a practising Muslim with an Android phone who wants to pray all five p
 - The app's day runs from Fajr to the next Fajr, so Isha after midnight counts for the right day.
 - Prayer records, dhikr progress and settings are saved on the device with AsyncStorage. There are no accounts.
 - Reminders use expo-notifications (Android).
+- Suhoor and Iftar come from the same calculated prayer times: Suhoor ends at Fajr and Iftar starts at Maghrib. The countdown and the sun's position follow the phone's clock.
+- The Qibla bearing and distance to the Kaaba are calculated on the device (adhan plus a great-circle formula). The dial uses the phone's compass through expo-location's heading watch, which asks for location permission only when the user taps to turn it on. The compass is not available on the web build.
+- The share picture is drawn on the phone and captured with react-native-view-shot. It is saved with expo-media-library or sent with expo-sharing. It is never uploaded. On the web build, sharing shows a note to use the phone app.
 - Only the Ask screen goes online. It talks to a small server that holds the API keys and limits questions per visitor.
+
+## Screens and navigation
+
+The app has a floating pill menu at the bottom with four tabs, and a separate round **Ask** button beside it. Ask is a button, not a tab, so the menu has Today, Qibla, Street and Settings. The active tab expands to show its label.
+
+| Screen | What it shows |
+|---|---|
+| Welcome and onboarding | Meet Noor, how it works, location, reminders, and **Try Ramadan** for judges |
+| **Today** | Noor and the day's light, the Suhoor and Iftar card, the five prayers, and the daily ayah, hadith and dhikr |
+| Dhikr, Ayah, Hadith | The tap counter (with a gold-star completion state) and the full ayah and hadith |
+| **Qibla** | The compass, an aligned state and the calibration sheet |
+| **Street** | The month's lamps, stats (days, radiant, gold stars), the month picker with past streets, the Eid street, a fresh street for a new month, and the **Share** button |
+| Day detail | One day opened from the street, with "Save as qaza" for a missed prayer |
+| Share sheet | Story or Post, Night or Dawn, Save image, and a Saved confirmation |
+| **Settings** | Location, prayer times, Islamic date, reminders, appearance, language, privacy and reset |
+| **Ask** | Empty, answer and other states (ruling referral, no source, crisis, unavailable) |
+
+Which Figma frame each screen follows is listed in [docs/FIGMA_SCREENS.md](docs/FIGMA_SCREENS.md).
 
 ## Daily content (ayah, hadith, dhikr)
 
@@ -54,7 +80,7 @@ Details, the scholar checklist and known limitations are in [docs/CONTENT_AND_AI
 
 ## Ask: the AI assistant
 
-Ask is optional and built so that it can never get in the way of prayer tracking. If the server is off or unreachable the app shows a friendly "unavailable" message and everything else keeps working.
+Ask opens from the round sparkle button beside the floating menu. It is optional and built so that it can never get in the way of prayer tracking. If the server is off or unreachable the app shows a friendly "unavailable" message and everything else keeps working.
 
 How a question is handled, in order:
 
@@ -83,7 +109,7 @@ In the app, set `EXPO_PUBLIC_ASSISTANT_URL` to the server address.
 
 ### Deploying the server
 
-`render.yaml` is a [Render](https://render.com) blueprint for the free plan (added on the `fix/content-gaps` branch). Create a new Blueprint from this repo, then enter `GEMINI_API_KEY`, `QAF_API_KEY` and `ALLOWED_ORIGINS` (the web app's address) in the Render dashboard. They are never stored in the repo. Check `https://<your-service>/health`, then point `EXPO_PUBLIC_ASSISTANT_URL` at the service. Free services sleep when idle, so the first question after a break can be slow.
+`render.yaml` is a [Render](https://render.com) blueprint for the free plan. Create a new Blueprint from this repo, then enter `GEMINI_API_KEY`, `QAF_API_KEY` and `ALLOWED_ORIGINS` (the web app's address) in the Render dashboard. They are never stored in the repo. Check `https://<your-service>/health`, then point `EXPO_PUBLIC_ASSISTANT_URL` at the service. Free services sleep when idle, so the first question after a break can be slow.
 
 ### Security
 
@@ -96,18 +122,18 @@ In the app, set `EXPO_PUBLIC_ASSISTANT_URL` to the server address.
 
 ```
 src/
-  app/        Expo Router routes: tabs (Today, Street, Ask, Settings), day, dhikr, read, prefs
+  app/        Expo Router routes: tabs (Today, Qibla, Street, Ask, Settings), day, dhikr, read, saved, onboarding, prefs
   screens/    Screen components and the settings sub-screens
-  components/ lamp, street, prayer rows and shared UI
-  hooks/      SabeelProvider, usePrayerTracking, useStreet, useDhikr, useDailyContent, useSettings
+  components/ lamp, floating tab bar, prayer rows, fasting card, share sheet and share card, shared UI
+  hooks/      SabeelProvider, usePrayerTracking, useStreet, useDhikr, useDailyContent, useSettings, useHeading
   services/   prayer times, storage, Islamic date, lamp, reminders, demo mode,
-              ayahService, hadithService, dhikrService, assistantService
+              fastingService, qiblaService, ayahService, hadithService, dhikrService, assistantService
   data/       bundled 30-day ayahs, hadiths, dhikr and dailyContent
   types/      shared TypeScript interfaces (content.ts holds the content and Ask types)
-  theme/      colours and typography
+  theme/      light and dark colours, typography, spacing
 scripts/      buildContent.mjs generates the ayah and hadith data
 server/       Ask backend: routes, Qaf and Gemini services, safety, rate limiting, tests
-docs/         CONTENT_AND_AI.md, CORE_SERVICES.md, DESIGN_ALIGNMENT.md
+docs/         CONTENT_AND_AI.md, CORE_SERVICES.md, DESIGN_ALIGNMENT.md, FIGMA_SCREENS.md
 ```
 
 ## Getting started
@@ -133,6 +159,8 @@ Keys for the Ask server go in `server/.env`, which is ignored by git. Never comm
 - Hadith Arabic and Urdu are trimmed automatically from the source and need a human reading. Transliteration from the source sometimes joins words.
 - Only 10 distinct dhikr are used, cycled across 30 days.
 - Ask needs internet and a running server. It is an aid for learning, not a source of rulings.
+- The Qibla compass needs the phone's compass sensor and location permission. It is not available on the web build, and accuracy drops near metal or magnets (the calibration sheet explains the figure-8 motion).
+- Sharing a picture and saving it to photos work in the phone app, not on the web build.
 - Audio recitation is not included.
 
 ## Team

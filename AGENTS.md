@@ -39,3 +39,19 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## About this project
+
+Sabeel is a prayer companion: each of the five daily prayers adds 20% light to the day's lamp (Noor), and each Islamic month is a street of 29 or 30 lamps. Nothing resets. Read `README.md` first, then:
+
+- `docs/CORE_SERVICES.md`: the hooks and services screens use (tracking, street, fasting times, Qibla, share).
+- `docs/CONTENT_AND_AI.md`: bundled ayah, hadith and dhikr, and the Ask assistant.
+- `docs/DESIGN_ALIGNMENT.md` and `docs/FIGMA_SCREENS.md`: how the code follows the Figma design, frame by frame.
+
+Rules for this project:
+
+- There are no accounts. Data stays on the device. Only Ask questions leave the phone, and they go to our own server.
+- Never put API keys in the app or the repo. They live only in `server/.env`.
+- The menu has four tabs (Today, Qibla, Street, Settings) plus a round Ask button. Ask is not a tab in the design.
+- Every screen except onboarding has a light and a dark version. Use theme tokens, never raw colours.
+- Do not present content as scholar-verified until its `review` field says so.
