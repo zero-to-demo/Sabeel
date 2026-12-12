@@ -191,6 +191,8 @@ export interface UserSettings {
   /** Reminder 15 minutes before each prayer, on or off per prayer. */
   reminders: Record<PrayerName, boolean>;
   reminderMinutesBefore: number;
+  /** Qaza reminder: a nudge shortly after a prayer's time ends if it was not marked. */
+  qazaReminders: boolean;
   /** 'system' is the design's "Auto". */
   theme: 'system' | 'light' | 'dark';
   /** Settings → "Show Noor's face". Off = classic lanterns. */

@@ -9,6 +9,7 @@ import { DailyProgress, DayKey, LampLook, NoorMood, PrayerName, PrayerSlot, Pray
 import { daysBetween } from '../services/dateUtils';
 import { formatHijri, hijriForDayKey, monthLength, monthName } from '../services/islamicDateService';
 import { lampLook, moodChangeIfMarked } from '../services/lampService';
+import { cancelQazaReminder, syncPrayerReminders } from '../services/notificationService';
 import { getNextPrayer, getPrayerSlots, getPrayerTimes } from '../services/prayerService';
 import { getDailyProgress, togglePrayer, ToggleResult } from '../services/trackingService';
 import { useSabeel } from './SabeelProvider';
@@ -88,10 +89,17 @@ export function usePrayerTracking(dayKey?: DayKey, dhikrTarget?: number): Prayer
         scope: app.scope,
         demo: isDemo,
       });
-      if (res.ok) markChanged();
+      if (res.ok) {
+        markChanged();
+        // Qaza reminders: marking cancels this prayer's nudge; unmarking plans it again.
+        if (!isDemo) {
+          const update = res.marked ? cancelQazaReminder(key, prayer) : syncPrayerReminders(app.settings);
+          update.catch(() => undefined);
+        }
+      }
       return res;
     },
-    [key, app.today, app.todayTimes, app.scope, isDemo, markChanged],
+    [key, app.today, app.todayTimes, app.scope, app.settings, isDemo, markChanged],
   );
 
   const hijri = hijriForDayKey(key, adjustment);

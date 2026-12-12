@@ -6,7 +6,7 @@ import { addDays } from '../dateUtils';
 import { daysOfMonth, hijriForDayKey, nextMonth, previousMonth } from '../islamicDateService';
 import { brightnessForCount, lampLook, moodChangeIfMarked, moodForBrightness } from '../lampService';
 import { locationLabel, nearestCity, searchCities } from '../locationService';
-import { planReminders } from '../notificationService';
+import { planQazaReminders, planReminders, QAZA_AFTER_MINUTES } from '../notificationService';
 import { CALCULATION_METHODS, getPrayerSlots, getPrayerTimes } from '../prayerService';
 import { getSettings, updateSettings } from '../storageService';
 import { getMonthlyProgress, getStreetHistory, incrementDhikr, togglePrayer } from '../trackingService';
@@ -168,6 +168,21 @@ describe('settings for the design', () => {
     expect(planReminders(s, t.fajr, 1)).toEqual([]);
     expect(s.reminders.isha).toBe(false);
     expect(planReminders({ ...s, remindersEnabled: true }, t.fajr, 0).map((r) => r.prayer)).toEqual(['zuhr', 'asr', 'maghrib']);
+  });
+
+  it('plans a qaza nudge after each unmarked prayer ends, skipping marked ones', async () => {
+    const s = await updateSettings({ location: { mode: 'city', label: 'karachi', ...KARACHI }, method: 'Karachi', madhab: 'hanafi' });
+    const atAsr = plus(t.asr, 10);
+    const today = planQazaReminders(s, atAsr, (_, p) => p === 'asr', 0);
+    // Fajr's nudge has passed; Zuhr's is due 20 min after Asr begins; Asr is marked.
+    expect(today.map((r) => r.prayer)).toEqual(['zuhr', 'maghrib', 'isha']);
+    expect(today[0].fireAt).toEqual(plus(t.asr, QAZA_AFTER_MINUTES));
+    expect(today[1].fireAt).toEqual(plus(t.isha, QAZA_AFTER_MINUTES));
+    expect(today[2].fireAt).toEqual(plus(t.nextFajr, QAZA_AFTER_MINUTES));
+    expect(today[1].id).toBe(`sabeel-prayer-qaza-${DAY}-maghrib`);
+    expect(planQazaReminders({ ...s, qazaReminders: false }, atAsr, () => false)).toEqual([]);
+    expect(planQazaReminders({ ...s, remindersEnabled: false }, atAsr, () => false)).toEqual([]);
+    expect(planQazaReminders(s, atAsr, () => false, 1)).toHaveLength(4 + 5);
   });
 
   it('lists the five methods from the design, Karachi first', () => {
