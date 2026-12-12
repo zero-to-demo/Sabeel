@@ -4,7 +4,7 @@
  * its sources, and rulings, crises and "no source" get their own replies.
  */
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LampArt } from '../components/lamp/Lamp';
 import { Chip, Icon, Txt } from '../components/ui';
@@ -92,8 +92,8 @@ export function AskScreen() {
               </View>
               <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
                 <LampArt brightness={60} size={28} showFace />
-                <View style={[styles.answer, { backgroundColor: colors.surface }, shadow.row]}>
-                  {t.a ? <Answer a={t.a} /> : <ActivityIndicator color={colors.textAccent} />}
+                <View style={[styles.answer, { backgroundColor: bubbleColor(t.a?.kind, colors) }, shadow.row]}>
+                  {t.a ? <Answer a={t.a} /> : <Thinking />}
                 </View>
               </View>
             </View>
@@ -135,35 +135,81 @@ export function AskScreen() {
 
 const KIND_LABEL: Record<AssistantResponse['kind'], string> = {
   answer: 'SOURCED ANSWER',
-  suggestion: 'A SUGGESTION',
+  suggestion: 'AN AYAH FOR YOU',
   no_source: 'NO RELIABLE SOURCE',
-  ruling_referral: 'ASK A SCHOLAR',
-  crisis: 'YOU ARE NOT ALONE',
+  ruling_referral: 'PLEASE ASK A SCHOLAR',
+  crisis: 'PLEASE GET HELP NOW',
   rate_limited: 'PLEASE WAIT',
   unavailable: 'NOT AVAILABLE',
 };
 
+/** Reply bubble colour (Figma 35:9558): scholar referral is butter, safety is peach, the rest are white. */
+function bubbleColor(kind: AssistantResponse['kind'] | undefined, colors: ReturnType<typeof useTheme>['colors']) {
+  if (kind === 'ruling_referral') return colors.goldSoft;
+  if (kind === 'crisis') return colors.peach;
+  return colors.surface;
+}
+
+/** "Checking trusted sources…" while the server looks things up (it can take 15 to 20 seconds). */
+function Thinking() {
+  const { colors } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      {[colors.gold, colors.gold, colors.lilac].map((c, i) => (
+        <View key={i} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c }} />
+      ))}
+      <Txt v="small" color={colors.textMuted}>
+        Checking trusted sources…
+      </Txt>
+    </View>
+  );
+}
+
+/** Pakistan emergency numbers from the design; the server message already says to verify them. */
+const EMERGENCY = [
+  { label: 'Call 1122', number: '1122' },
+  { label: 'Call 15', number: '15' },
+];
+
 function Answer({ a }: { a: AssistantResponse }) {
   const { colors } = useTheme();
-  const icon = a.kind === 'answer' ? 'sparkle' : a.kind === 'crisis' ? 'lifebuoy' : a.kind === 'ruling_referral' ? 'scholar' : a.kind === 'no_source' ? 'searchX' : 'info';
+  const crisis = a.kind === 'crisis';
+  const icon = a.kind === 'answer' ? 'sparkle' : crisis ? 'lifebuoy' : a.kind === 'ruling_referral' ? 'scholar' : a.kind === 'no_source' ? 'searchX' : a.kind === 'suggestion' ? 'heart' : 'info';
   return (
     <View style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Icon name={icon} size={16} color={a.kind === 'crisis' ? colors.danger : colors.textAccent} />
-        <Txt v="overline" color={a.kind === 'crisis' ? colors.danger : colors.textAccent}>
+        <Icon name={icon} size={16} color={crisis ? colors.danger : colors.textAccent} />
+        <Txt v="overline" color={crisis ? colors.danger : colors.textAccent}>
           {KIND_LABEL[a.kind]}
         </Txt>
       </View>
       <Txt v="body">{a.message}</Txt>
       {a.suggestion && (
-        <View style={[styles.source, { backgroundColor: colors.goldSoft }]}>
-          <Txt v="caption" color={colors.textOnGold}>
-            {a.suggestion.reference}
-          </Txt>
+        <View style={[styles.source, { backgroundColor: colors.lilac }]}>
           <Txt v="arabic" style={{ textAlign: 'right', writingDirection: 'rtl' }}>
             {a.suggestion.arabic}
           </Txt>
-          <Txt v="small">{a.suggestion.translation}</Txt>
+          <Txt v="small">“{a.suggestion.translation}”</Txt>
+          <Txt v="caption" color={colors.textAccent}>
+            {a.suggestion.reference}
+          </Txt>
+        </View>
+      )}
+      {crisis && (
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          {EMERGENCY.map((e, i) => (
+            <Pressable
+              key={e.number}
+              accessibilityRole="button"
+              accessibilityLabel={e.label}
+              onPress={() => Linking.openURL(`tel:${e.number}`).catch(() => {})}
+              style={{ flex: 1, minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: i === 0 ? colors.danger : colors.surface, borderWidth: i === 0 ? 0 : 1, borderColor: colors.border }}
+            >
+              <Txt v="h3" color={i === 0 ? '#FFFFFF' : colors.textPrimary}>
+                {e.label}
+              </Txt>
+            </Pressable>
+          ))}
         </View>
       )}
       {a.sources.map((s) => (
