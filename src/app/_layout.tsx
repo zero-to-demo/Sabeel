@@ -1,4 +1,4 @@
-import { Amiri_400Regular } from '@expo-google-fonts/amiri';
+import { Amiri_400Regular, Amiri_700Bold } from '@expo-google-fonts/amiri';
 import { BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold } from '@expo-google-fonts/bricolage-grotesque';
 import { InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif';
 import { NotoNastaliqUrdu_400Regular } from '@expo-google-fonts/noto-nastaliq-urdu';
@@ -42,6 +42,7 @@ export default function RootLayout() {
     PlusJakartaSans_700Bold,
     InstrumentSerif_400Regular_Italic,
     Amiri_400Regular,
+    Amiri_700Bold,
     NotoNastaliqUrdu_400Regular,
   });
   const ready = loaded || !!error;

@@ -27,6 +27,7 @@ import lifebuoy from '../assets/icons/lifebuoy.svg';
 import lock from '../assets/icons/lock.svg';
 import map from '../assets/icons/map.svg';
 import mapPin from '../assets/icons/mapPin.svg';
+import mic from '../assets/icons/mic.svg';
 import minus from '../assets/icons/minus.svg';
 import moon from '../assets/icons/moon.svg';
 import moonStar from '../assets/icons/moonStar.svg';
@@ -78,6 +79,7 @@ export const ICONS = {
   lock,
   map,
   mapPin,
+  mic,
   minus,
   moon,
   moonStar,

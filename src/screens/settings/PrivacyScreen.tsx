@@ -6,7 +6,11 @@ import { Card, Icon, Txt } from '../../components/ui';
 import { useTheme } from '../../theme';
 
 const STAYS = ['Your prayers and lamps', 'Dhikr counts', 'Your location and settings'];
-const ONLINE = ['Questions you send to Ask, without your name or location'];
+const ONLINE = [
+  'Questions you send to Ask, without your name or location',
+  'Spoken questions, turned into text by your phone’s speech service. Audio is never saved',
+  'Requests for Quran and hadith text when you open a para or book (nothing about you)',
+];
 
 export function PrivacyScreen() {
   const { colors } = useTheme();

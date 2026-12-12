@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="90" height="90" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="popularStar_stroke0_0_4" fill="white">
+<path d="M45 0L58.7766 11.7403L76.8198 13.1802L78.2597 31.2234L90 45L78.2597 58.7766L76.8198 76.8198L58.7766 78.2597L45 90L31.2234 78.2597L13.1802 76.8198L11.7403 58.7766L0 45L11.7403 31.2234L13.1802 13.1802L31.2234 11.7403L45 0Z"/>
+</mask>
+<path id="Star" d="M45 0L58.7766 11.7403L76.8198 13.1802L78.2597 31.2234L90 45L78.2597 58.7766L76.8198 76.8198L58.7766 78.2597L45 90L31.2234 78.2597L13.1802 76.8198L11.7403 58.7766L0 45L11.7403 31.2234L13.1802 13.1802L31.2234 11.7403L45 0Z" stroke-width="3" stroke="#FFD14D" stroke-opacity="0.25" mask="url(#popularStar_stroke0_0_4)"/>
+</svg>

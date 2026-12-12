@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="160" height="160" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="medalOuter_stroke0_0_5" fill="white">
+<path d="M80 0L104.492 20.8717L136.569 23.4315L139.128 55.5083L160 80L139.128 104.492L136.569 136.569L104.492 139.128L80 160L55.5083 139.128L23.4315 136.569L20.8717 104.492L0 80L20.8717 55.5083L23.4315 23.4315L55.5083 20.8717L80 0Z"/>
+</mask>
+<path id="star-outer" d="M80 0L104.492 20.8717L136.569 23.4315L139.128 55.5083L160 80L139.128 104.492L136.569 136.569L104.492 139.128L80 160L55.5083 139.128L23.4315 136.569L20.8717 104.492L0 80L20.8717 55.5083L23.4315 23.4315L55.5083 20.8717L80 0Z" stroke-width="3" stroke="#F2B93B" stroke-opacity="0.4" mask="url(#medalOuter_stroke0_0_5)"/>
+</svg>

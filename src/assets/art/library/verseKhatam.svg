@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="khatam">
+<use xlink:href="#verseKhatam_stroke0_0_4" fill="#ECEBFF"/>
+<mask id="verseKhatam_stroke1_0_4" fill="white">
+<use xlink:href="#verseKhatam_stroke0_0_4"/>
+</mask>
+<path d="M17 0L22.2045 4.43524L29.0208 4.97919L29.5648 11.7955L34 17L29.5648 22.2045L29.0208 29.0208L22.2045 29.5648L17 34L11.7955 29.5648L4.97919 29.0208L4.43524 22.2045L0 17L4.43524 11.7955L4.97919 4.97919L11.7955 4.43524L17 0Z" stroke-width="3" stroke="#514BD9" mask="url(#verseKhatam_stroke1_0_4)"/>
+</g>
+<defs>
+<path id="verseKhatam_stroke0_0_4" d="M17 0L22.2045 4.43524L29.0208 4.97919L29.5648 11.7955L34 17L29.5648 22.2045L29.0208 29.0208L22.2045 29.5648L17 34L11.7955 29.5648L4.97919 29.0208L4.43524 22.2045L0 17L4.43524 11.7955L4.97919 4.97919L11.7955 4.43524L17 0Z"/>
+</defs>
+</svg>

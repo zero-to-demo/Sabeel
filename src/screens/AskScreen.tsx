@@ -3,10 +3,12 @@
  * Talks to the content team's assistant server through askAssistant(); every answer shows
  * its sources, and rulings, crises and "no source" get their own replies.
  */
-import { useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LampArt } from '../components/lamp/Lamp';
+import { ListeningSheet, MicExplainSheet, MicOffCard, useVoice, VoiceReview } from '../components/Voice';
 import { Chip, Icon, Txt } from '../components/ui';
 import { useSabeel } from '../hooks/SabeelProvider';
 import { askAssistant } from '../services/assistantService';
@@ -27,6 +29,18 @@ export function AskScreen() {
   const [text, setText] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
   const busy = turns.length > 0 && !turns[turns.length - 1].a;
+  const voice = useVoice(settings.language === 'ur' ? 'ur' : 'en');
+  const router = useRouter();
+  const { q: incoming } = useLocalSearchParams<{ q?: string }>();
+  const used = useRef<string | null>(null);
+
+  // "Ask Sabeel" from the Quran reader or a hadith: put the question in the box to check and send.
+  useEffect(() => {
+    if (!incoming || used.current === incoming) return;
+    used.current = incoming;
+    setText(incoming.slice(0, 480));
+    router.setParams({ q: undefined });
+  }, [incoming, router]);
 
   const send = async (q: string) => {
     const question = q.trim();
@@ -106,7 +120,20 @@ export function AskScreen() {
         )}
       </ScrollView>
 
-      <View style={[styles.inputWrap, { bottom }]}>
+      <View style={[styles.inputWrap, { bottom, gap: 10 }]}>
+        <MicOffCard voice={voice} />
+        {voice.notice ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={`${voice.notice} Dismiss`} onPress={voice.clearNotice} style={[styles.voiceNote, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}>
+            <Icon name="info" size={16} color={colors.textAccent} />
+            <Txt v="small" style={{ flex: 1 }}>
+              {voice.notice}
+            </Txt>
+            <Icon name="x" size={14} color={colors.textMuted} />
+          </Pressable>
+        ) : null}
+        {voice.phase === 'review' ? (
+          <VoiceReview voice={voice} onSend={send} busy={busy} />
+        ) : (
         <View style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.border }, shadow.float]}>
           <TextInput
             value={text}
@@ -118,6 +145,11 @@ export function AskScreen() {
             returnKeyType="send"
             style={[T.body, { flex: 1, color: colors.textPrimary, paddingVertical: 12 }]}
           />
+          {!text.trim() && (
+            <Pressable accessibilityRole="button" accessibilityLabel="Ask by voice" disabled={busy} onPress={voice.begin} style={[styles.send, { backgroundColor: colors.surfaceMuted, marginRight: 6, opacity: busy ? 0.5 : 1 }]}>
+              <Icon name="mic" size={20} color={colors.textPrimary} />
+            </Pressable>
+          )}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Send"
@@ -128,7 +160,10 @@ export function AskScreen() {
             <Icon name="send" size={20} color={colors.onPrimary} />
           </Pressable>
         </View>
+        )}
       </View>
+      <MicExplainSheet voice={voice} />
+      <ListeningSheet voice={voice} />
     </KeyboardAvoidingView>
   );
 }
@@ -249,5 +284,6 @@ const styles = StyleSheet.create({
   source: { borderRadius: 16, padding: 12, gap: 6 },
   inputWrap: { position: 'absolute', left: 0, right: 0, paddingHorizontal: 12, alignItems: 'center' },
   input: { width: '100%', maxWidth: 560, flexDirection: 'row', alignItems: 'center', borderRadius: radius.pill, borderWidth: 1, paddingLeft: 18, paddingRight: 6, minHeight: 56 },
+  voiceNote: { width: '100%', maxWidth: 560, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 18, borderWidth: 1, padding: 12 },
   send: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
 });

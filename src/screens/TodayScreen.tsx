@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AyahCard, DhikrCard, HadithCard } from '../components/DailyLight';
 import { FastingCard } from '../components/FastingCard';
 import { LampHero } from '../components/LampHero';
+import { LibraryCards } from '../components/LibraryCards';
 import { PrayerRow } from '../components/PrayerRow';
 import { QazaSheet } from '../components/QazaSheet';
 import { Screen } from '../components/Screen';
@@ -98,6 +99,8 @@ export function TodayScreen() {
             ) : undefined
           }
         />
+
+        <LibraryCards />
 
         {(t.hijriMonth === RAMADAN || demo) && (
           <FastingCard state={fastingState(t.times, demo ? clockOnDay(t.times.fajr, app.now) : app.now)} />
