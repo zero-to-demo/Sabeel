@@ -44,3 +44,6 @@ yarn-error.*
 .env
 .env.*
 !.env.example
+
+# Hugging Face staging folder (built by scripts/prepareHuggingFace.mjs)
+.hf-space/
