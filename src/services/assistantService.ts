@@ -10,7 +10,8 @@
 import type { AssistantLanguage, AssistantResponse } from '../types/content';
 
 const BASE_URL = (process.env.EXPO_PUBLIC_ASSISTANT_URL ?? '').replace(/\/+$/, '');
-const TIMEOUT_MS = 25_000;
+// Render's free plan sleeps when idle and takes about 50 s to wake, so allow a minute.
+const TIMEOUT_MS = 60_000;
 
 const UNAVAILABLE: Record<AssistantLanguage, string> = {
   en: 'The assistant is not available right now. Please try again later.',
