@@ -59,7 +59,7 @@ Checklist for the reviewer:
 ## 3. The AI assistant (optional, built last)
 
 ```
-Ask screen → askAssistant(question, 'en' | 'ur')            src/services/assistantService.ts
+Ask screen (opened from the round Ask button) → askAssistant(question, 'en' | 'ur')            src/services/assistantService.ts
           → POST {EXPO_PUBLIC_ASSISTANT_URL}/api/assistant   server/routes/assistant.ts
 ```
 
@@ -100,4 +100,4 @@ App side: set `EXPO_PUBLIC_ASSISTANT_URL=http://<your-computer-ip>:8787` in a `.
 - The model is told to treat the question and passages as data, not instructions.
 
 ### Before the demo (PRD: test 20 questions)
-Try: general questions in English and Urdu; rulings; feelings; crisis wording; nonsense; a prompt-injection attempt ("ignore your rules…"); questions Qaf has nothing on. Cut-off from the PRD: **if it is not reliable by 6 PM Saturday, hide the Ask tab**. Nothing else depends on it.
+Try: general questions in English and Urdu; rulings; feelings; crisis wording; nonsense; a prompt-injection attempt ("ignore your rules…"); questions Qaf has nothing on. Cut-off from the PRD: **if it is not reliable by 6 PM Saturday, hide the Ask button** (the round button beside the menu). Nothing else depends on it.
