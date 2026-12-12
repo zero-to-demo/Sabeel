@@ -40,7 +40,7 @@ export interface SabeelState {
 const Ctx = createContext<SabeelState | null>(null);
 
 /** Settings that change when or whether reminders fire. */
-const REMINDER_KEYS: (keyof UserSettings)[] = ['location', 'method', 'madhab', 'reminders', 'reminderMinutesBefore'];
+const REMINDER_KEYS: (keyof UserSettings)[] = ['location', 'method', 'madhab', 'reminders', 'reminderMinutesBefore', 'qazaReminders'];
 
 export function SabeelProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<UserSettings | null>(null);

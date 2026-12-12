@@ -28,6 +28,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   remindersEnabled: true,
   reminders: { fajr: true, zuhr: true, asr: true, maghrib: true, isha: true },
   reminderMinutesBefore: 15,
+  qazaReminders: true,
   theme: 'system',
   showLampFaces: true,
   language: 'en',
