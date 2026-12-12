@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="110" height="110" viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="collectionOrnament_stroke0_0_4" fill="white">
+<path d="M55 0L71.8381 14.3493L93.8909 16.1091L95.6507 38.1619L110 55L95.6507 71.8381L93.8909 93.8909L71.8381 95.6507L55 110L38.1619 95.6507L16.1091 93.8909L14.3493 71.8381L0 55L14.3493 38.1619L16.1091 16.1091L38.1619 14.3493L55 0Z"/>
+</mask>
+<path id="ornament" d="M55 0L71.8381 14.3493L93.8909 16.1091L95.6507 38.1619L110 55L95.6507 71.8381L93.8909 93.8909L71.8381 95.6507L55 110L38.1619 95.6507L16.1091 93.8909L14.3493 71.8381L0 55L14.3493 38.1619L16.1091 16.1091L38.1619 14.3493L55 0Z" stroke-width="3" stroke="#F2B93B" stroke-opacity="0.22" mask="url(#collectionOrnament_stroke0_0_4)"/>
+</svg>

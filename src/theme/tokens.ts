@@ -84,6 +84,7 @@ export const fonts = {
   regular: 'PlusJakartaSans_400Regular',
   serif: 'InstrumentSerif_400Regular_Italic',
   arabic: 'Amiri_400Regular',
+  arabicBold: 'Amiri_700Bold',
   urdu: 'NotoNastaliqUrdu_400Regular',
 };
 
