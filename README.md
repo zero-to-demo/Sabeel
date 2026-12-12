@@ -109,7 +109,9 @@ In the app, set `EXPO_PUBLIC_ASSISTANT_URL` to the server address.
 
 ### Deploying the server
 
-`render.yaml` is a [Render](https://render.com) blueprint for the free plan. Create a new Blueprint from this repo, then enter `GEMINI_API_KEY`, `QAF_API_KEY` and `ALLOWED_ORIGINS` (the web app's address) in the Render dashboard. They are never stored in the repo. Check `https://<your-service>/health`, then point `EXPO_PUBLIC_ASSISTANT_URL` at the service. Free services sleep when idle, so the first question after a break can be slow.
+The live server runs on [Vercel](https://vercel.com) at `https://sabeel-server-one.vercel.app` (project root `server/`; `server/vercel.json` bundles it with `npm run vercel-build`). `GEMINI_API_KEY` and `QAF_API_KEY` are set as Secret environment variables in the Vercel project, never in the repo. The APK gets the address from `eas.json`. To redeploy from this folder: `npx vercel deploy --prod`.
+
+Alternatively, `render.yaml` is a [Render](https://render.com) blueprint for the free plan. Create a new Blueprint from this repo, then enter `GEMINI_API_KEY`, `QAF_API_KEY` and `ALLOWED_ORIGINS` (the web app's address) in the Render dashboard. They are never stored in the repo. Check `https://<your-service>/health`, then point `EXPO_PUBLIC_ASSISTANT_URL` at the service. Free services sleep when idle, so the first question after a break can be slow.
 
 ### Security
 

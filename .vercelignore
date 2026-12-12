@@ -1,0 +1,11 @@
+# Vercel deploys only the assistant server (project root directory: server/).
+# It also needs the shared types and ayah list it imports from src/.
+/*
+!/server
+!/src
+/src/*
+!/src/types
+!/src/data
+/server/node_modules
+/server/.env
+/server/.env.*

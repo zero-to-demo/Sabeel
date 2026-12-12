@@ -44,3 +44,9 @@ yarn-error.*
 .env
 .env.*
 !.env.example
+
+# Vercel CLI link (local only)
+.vercel
+
+# Vercel build output (server/)
+server/public/
