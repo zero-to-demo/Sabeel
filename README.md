@@ -6,7 +6,7 @@
 
 Built for the BuildGood Ramadan Global Buildathon 2026, Productivity track, as a web app and an Android app.
 
-**Try it:** [download the Android APK](https://expo.dev/artifacts/eas/xbygfmma_oC8JvhTiK4O-x4-BW71S41M1FBHG3s5YZ4.apk) (built from `main`). Android may warn that the app is from an unknown developer; that is normal for an APK installed from a link.
+**Try it:** open the web app at [sabeel-app-two.vercel.app](https://sabeel-app-two.vercel.app) (works in Safari on iPhone too; tap **Try Ramadan demo** for a sample month), or [download the Android APK](https://expo.dev/artifacts/eas/xbygfmma_oC8JvhTiK4O-x4-BW71S41M1FBHG3s5YZ4.apk) (built from `main`). Android may warn that the app is from an unknown developer; that is normal for an APK installed from a link.
 
 ## Why
 
@@ -184,7 +184,7 @@ Keys for the Ask server go in `server/.env`, which is ignored by git. Never comm
 - Hadith grades in the Sunan collections come from the dataset; many hadith have none, and those show "Grade not given".
 - Voice depends on the phone's speech service; Urdu works only where the phone supports it. Voice does not run in Expo Go.
 - Prayer and qaza reminders are sent by the phone app, not the web build.
-- There is no iPhone build yet. iPhone users can use the web build in Safari, without reminders.
+- There is no iPhone build yet. iPhone users can use the [web app](https://sabeel-app-two.vercel.app) in Safari, without reminders.
 
 ## Team
 
@@ -204,4 +204,4 @@ Keys for the Ask server go in `server/.env`, which is ignored by git. Never comm
 
 ## Credits
 
-Qur'an text and translations from the Quran.com API (daily ayah) and alquran.cloud with Tanzil text (reader), recitation by Mishary Alafasy from everyayah.com, hadith text from hadith-api, passage search by Qaf, answers drafted with Google Gemini, voice through expo-speech-recognition. The Ask server is hosted on Vercel and the APK is built with EAS Build. Claude Code helped write code during development. Check each dataset's licence before redistributing the data.
+Qur'an text and translations from the Quran.com API (daily ayah) and alquran.cloud with Tanzil text (reader), recitation by Mishary Alafasy from everyayah.com, hadith text from hadith-api, passage search by Qaf, answers drafted with Google Gemini, voice through expo-speech-recognition. The web app and the Ask server are hosted on Vercel, and the APK is built with EAS Build. Claude Code helped write code during development. Check each dataset's licence before redistributing the data.
